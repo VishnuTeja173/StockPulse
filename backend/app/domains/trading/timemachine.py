@@ -43,27 +43,44 @@ def until_slot(flat_by: time) -> int:
     return max(1, min(SESSION_BARS - 1, (flat_by.hour * 60 + flat_by.minute - OPEN_MINUTE) // BAR_MINUTES - 1))
 
 
-def split_full_sessions(frame: pd.DataFrame, before: date):
-    """[(date, ndarray[75, 4] of O/H/L/C)] for complete sessions strictly before `before`,
-    plus the short sessions that were left out."""
+MAX_GAP_BARS = 3           # Yahoo drops a few zero-volume NSE bars; fill at most this many per session
+
+
+def split_full_sessions(frame: pd.DataFrame, before: date, last_slot: int = SESSION_BARS - 1):
+    """[(date, ndarray[last_slot + 1, 4] of O/H/L/C)] for sessions strictly before `before` that are
+    complete from the open through `last_slot` (the flat-by bar), plus the sessions left out.
+
+    Yahoo routinely omits a few bars (most often the last ones after 15:15, sometimes a quiet
+    bar mid-session). Bars after `last_slot` are never simulated, so they are not required; up to
+    MAX_GAP_BARS interior gaps are filled with a flat bar at the previous close."""
     full, short = [], []
+    n = last_slot + 1
     for day, group in frame.groupby(frame.index.date):
         if day >= before:
             continue
-        slots = [slot_of(t) for t in group.index.time]
-        if len(group) == SESSION_BARS and slots == list(range(SESSION_BARS)):
-            full.append((day, group[["Open", "High", "Low", "Close"]].to_numpy(dtype=float)))
-        else:
-            short.append({"date": day.isoformat(), "bars": int(len(group))})
+        slots = np.array([slot_of(t) for t in group.index.time])
+        keep = (slots >= 0) & (slots < n)
+        values = group[["Open", "High", "Low", "Close"]].to_numpy(dtype=float)[keep]
+        slots = slots[keep]
+        missing = n - len(set(slots.tolist()))
+        if len(slots) == 0 or slots.min() != 0 or missing > MAX_GAP_BARS:
+            short.append({"date": day.isoformat(), "bars": int(len(group)), "missing": int(missing)})
+            continue
+        bars = np.full((n, 4), np.nan)
+        bars[slots] = values
+        for i in range(1, n):
+            if np.isnan(bars[i, 3]):
+                bars[i] = bars[i - 1, 3]
+        full.append((day, bars))
     return full, short
 
 
 def build_pool(sessions) -> np.ndarray:
     """pool[slot, session, (o,h,l,c)] relative to the previous bar's close (slot 0 unused)."""
-    data = np.stack([bars for _, bars in sessions])          # (S, 75, 4)
-    prev_close = data[:, :-1, 3:4]                            # (S, 74, 1)
-    rel = data[:, 1:, :] / prev_close                         # (S, 74, 4)
-    pool = np.full((SESSION_BARS, len(sessions), 4), np.nan)
+    data = np.stack([bars for _, bars in sessions])          # (S, N, 4)
+    prev_close = data[:, :-1, 3:4]                            # (S, N-1, 1)
+    rel = data[:, 1:, :] / prev_close                         # (S, N-1, 4)
+    pool = np.full((data.shape[1], len(sessions), 4), np.nan)
     pool[1:] = np.transpose(rel, (1, 0, 2))
     return pool
 
@@ -79,7 +96,7 @@ def simulate(pool: np.ndarray, entry: float, stop: float, target: float, k: int,
     rng = np.random.default_rng(seed)
     base = np.arange(k + 1, last + 1)
     offsets = rng.integers(-window, window + 1, size=(replays, steps)) if window else np.zeros((replays, steps), int)
-    slots = np.clip(base[None, :] + offsets, 1, SESSION_BARS - 1)
+    slots = np.clip(base[None, :] + offsets, 1, pool.shape[0] - 1)
     picks = rng.integers(0, pool.shape[1], size=(replays, steps))
     draws = pool[slots, picks]                                  # (R, steps, 4)
     closes_rel = draws[:, :, 3]
@@ -167,12 +184,12 @@ def run(frame: pd.DataFrame, *, entry: float, stop: float, target: float, entry_
     """Monte Carlo + history + verdict for one plan, from 5-minute bars."""
     if not stop < entry < target:
         raise TimeMachineError("The plan needs stop < entry < target (long only).")
-    sessions, short = split_full_sessions(frame, entry_time.date())
+    last = until_slot(flat_by)
+    sessions, short = split_full_sessions(frame, entry_time.date(), last_slot=last)
     if len(sessions) < MIN_SESSIONS:
         raise TimeMachineError(f"Only {len(sessions)} full past sessions are available; at least "
                                f"{MIN_SESSIONS} are needed for a fair replay.")
     k = slot_of(entry_time.time())
-    last = until_slot(flat_by)
     if k >= last:
         raise TimeMachineError("The entry is at or after the flat-by bar; nothing is left to simulate.")
     if k < 0:

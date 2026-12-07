@@ -242,7 +242,7 @@ def company_detail(db: Session, company_id: int) -> Dict[str, Any]:
             "promoter_holding_post_ipo": d.promoter_holding_post_ipo,
             "subscription_total": d.subscription_total, "subscription_retail": d.subscription_retail,
             "subscription_nii": d.subscription_nii, "subscription_qib": d.subscription_qib,
-            "use_of_proceeds": d.use_of_proceeds,
+            "use_of_proceeds": d.use_of_proceeds, "listing_day_decision": d.listing_day_decision,
         }
     result["shareholdings"] = [
         {"as_of_date": _iso(sh.as_of_date), "promoter": sh.promoter_holding, "public": sh.public_holding,

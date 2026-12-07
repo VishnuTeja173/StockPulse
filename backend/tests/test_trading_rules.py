@@ -294,3 +294,26 @@ def test_journal_stats():
     assert [p["equity"] for p in out["equity_curve"]] == [2000, 1000, 500]
     assert {b["key"] for b in out["by_setup"]} == {"orb", "level"}
     assert journal.trade_r(100, 98, 104) == 2.0 and journal.trade_r(100, 100, 101) is None
+
+
+def test_time_machine_tolerates_yahoo_gaps():
+    """Yahoo drops the post-flat-by bars and the odd quiet bar; those sessions must still count."""
+    frame = _history()
+    trimmed = []
+    for i, (day, group) in enumerate(frame.groupby(frame.index.date)):
+        group = group.iloc[:-3]                                  # 15:15-15:25 missing (after flat-by)
+        if i % 3 == 0:
+            group = group.drop(group.index[30])                  # one interior gap, filled flat
+        trimmed.append(group)
+    gappy = pd.concat(trimmed)
+    sessions, short = timemachine.split_full_sessions(gappy, date(2026, 12, 1), last_slot=timemachine.until_slot(time(15, 15)))
+    assert len(sessions) == 25 and not short
+    filled = sessions[0][1]
+    assert filled[30, 0] == filled[30, 3] == filled[29, 3]       # flat bar at the previous close
+    out = timemachine.run(gappy, entry=100.0, stop=99.0, target=102.0, entry_time=at(date(2026, 12, 1), 10, 0),
+                          flat_by=time(15, 15), replays=500)
+    assert out["pool"]["sessions"] == 25
+
+    too_gappy = pd.concat([g.drop(g.index[10:16]) for _, g in frame.groupby(frame.index.date)])
+    sessions, short = timemachine.split_full_sessions(too_gappy, date(2026, 12, 1), last_slot=71)
+    assert not sessions and short[0]["missing"] == 6

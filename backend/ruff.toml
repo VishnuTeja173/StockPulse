@@ -1,0 +1,7 @@
+target-version = "py311"
+line-length = 140
+extend-exclude = ["alembic/versions", "data", "scripts/legacy"]
+
+[lint.per-file-ignores]
+# Legacy engine tests exercise the whole public surface of the module.
+"tests/test_financial_engine.py" = ["F403", "F405"]

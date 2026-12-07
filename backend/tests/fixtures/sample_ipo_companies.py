@@ -6,7 +6,7 @@
 # high-risk companies, and companies with insufficient data.
 # ──────────────────────────────────────────────────────────────────────
 
-from datetime import date, datetime
+from datetime import date
 from sqlalchemy.orm import Session
 from models_ipo import (
     IpoCompany, IpoDetail, IncomeStatement, BalanceSheet,

@@ -7,7 +7,6 @@ import sys
 import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-import pytest
 from services.scoring.base import (
     normalize_descending_bands,
     normalize_ascending_bands,
@@ -18,13 +17,11 @@ from services.scoring.growth import calculate_growth_score, calculate_growth_con
 from services.scoring.profitability import calculate_profitability_score
 from services.scoring.cashflow import calculate_cash_flow_score
 from services.scoring.balance_sheet import calculate_balance_sheet_score
-from services.scoring.business_quality import calculate_business_quality_score, calculate_moat_score
 from services.scoring.governance import calculate_governance_score
 from services.scoring.valuation import calculate_valuation_score
-from services.scoring.ipo_quality import calculate_ipo_quality_score
 from services.scoring.risk import calculate_risk_score
 from services.scoring.confidence import calculate_confidence_score
-from services.scoring.final_score import compute_all_ipo_scores, classify_research_status, calculate_stability_score
+from services.scoring.final_score import compute_all_ipo_scores, classify_research_status
 
 
 class TestBaseNormalization:
