@@ -8,13 +8,13 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
+      includeAssets: ['favicon.svg', 'masked-icon.svg'],
       manifest: {
         name: 'StockPulse',
         short_name: 'StockPulse',
-        description: 'Track your stocks and crypto with ease',
-        theme_color: '#ffffff',
-        background_color: '#ffffff',
+        description: 'NSE portfolio, research and paper-trading workspace',
+        theme_color: '#0a0a0f',
+        background_color: '#0a0a0f',
         display: 'standalone',
         icons: [
           {
@@ -34,9 +34,19 @@ export default defineConfig({
             purpose: 'any maskable'
           }
         ]
-      }
+      },
+      workbox: {
+        navigateFallbackDenylist: [/^\/api/],
+        importScripts: ['push-sw.js'],
+      },
     })
   ],
+  esbuild: { jsx: 'automatic' },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.js'],
+    css: false,
+  },
   server: {
     host: true, // Listens on all local IP addresses (0.0.0.0) for testing on mobile/other devices
     port: 5173

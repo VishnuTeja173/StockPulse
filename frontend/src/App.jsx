@@ -1,61 +1,89 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
-import { PortfolioProvider } from "./context/PortfolioContext"
-import { AuthProvider, useAuth } from "./context/AuthContext"
-import Navbar from "./components/Navbar"
-import Dashboard from "./pages/Dashboard"
-import Portfolio from "./pages/Portfolio"
-import Watchlist from "./pages/Watchlist"
-import Alerts from "./pages/Alerts"
-import Screener from "./pages/Screener"
-import TradingViewHub from "./pages/TradingViewHub"
-import IpoResearch from "./pages/IpoResearch"
-import TradingDesk from "./pages/TradingDesk"
-import Login from "./pages/Login"
-import Register from "./pages/Register"
+import { lazy, Suspense } from "react"
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom"
+import AppShell from "./components/AppShell"
+import { AuthProvider } from "./lib/auth"
+import { useAuth } from "./lib/authContext"
+import { LoadingBlock } from "./ui"
+import Login from "./features/auth/Login"
+import Register from "./features/auth/Register"
+import NotFound from "./features/NotFound"
 
-function ProtectedRoute({ children }) {
+const Dashboard = lazy(() => import("./features/home/Dashboard"))
+const Portfolio = lazy(() => import("./features/invest/Portfolio"))
+const Watchlist = lazy(() => import("./features/invest/Watchlist"))
+const Alerts = lazy(() => import("./features/invest/Alerts"))
+const Scanner = lazy(() => import("./features/trade/Scanner"))
+const Planner = lazy(() => import("./features/trade/Planner"))
+const TimeMachine = lazy(() => import("./features/trade/TimeMachine"))
+const Journal = lazy(() => import("./features/trade/Journal"))
+const ResearchHome = lazy(() => import("./features/research/ResearchHome"))
+const StockDetail = lazy(() => import("./features/research/StockDetail"))
+const Screener = lazy(() => import("./features/research/Screener"))
+const IpoList = lazy(() => import("./features/ipo/IpoList"))
+const IpoDetail = lazy(() => import("./features/ipo/IpoDetail"))
+const IpoMomentum = lazy(() => import("./features/ipo/IpoMomentum"))
+const Notifications = lazy(() => import("./features/notifications/Notifications"))
+const Settings = lazy(() => import("./features/settings/Settings"))
+const Admin = lazy(() => import("./features/admin/Admin"))
+
+function RequireAuth({ children, admin }) {
   const { user, loading } = useAuth()
-  if (loading) return null
-  return user ? children : <Navigate to="/login" />
+  const location = useLocation()
+  if (loading) return <div className="p-8"><LoadingBlock /></div>
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  if (admin && !user.is_admin) return <Navigate to="/" replace />
+  return children
 }
 
-function MainLayout({ children }) {
-  const { user } = useAuth()
-  if (!user) return children
-  return (
-    <>
-      <Navbar />
-      <main>{children}</main>
-    </>
-  )
+function PublicOnly({ children }) {
+  const { user, loading } = useAuth()
+  const location = useLocation()
+  if (loading) return null
+  return user ? <Navigate to={location.state?.from || "/"} replace /> : children
 }
+
+function LegacyStockRedirect() {
+  const { symbol } = useParams()
+  return <Navigate to={symbol ? `/stock/${symbol.replace(/^(NSE|BSE):/, "")}` : "/research"} replace />
+}
+
+const page = (el) => <Suspense fallback={<LoadingBlock rows={4} />}>{el}</Suspense>
 
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <PortfolioProvider>
-          <div style={{ minHeight: "100vh", background: "var(--night)" }}>
-            <MainLayout>
-              <Routes>
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                
-                <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-                <Route path="/portfolio" element={<ProtectedRoute><Portfolio /></ProtectedRoute>} />
-                <Route path="/watchlist" element={<ProtectedRoute><Watchlist /></ProtectedRoute>} />
-                <Route path="/screener" element={<ProtectedRoute><Screener /></ProtectedRoute>} />
-                <Route path="/tradingview" element={<ProtectedRoute><TradingViewHub /></ProtectedRoute>} />
-                <Route path="/tradingview/:symbol" element={<ProtectedRoute><TradingViewHub /></ProtectedRoute>} />
-                <Route path="/alerts" element={<ProtectedRoute><Alerts /></ProtectedRoute>} />
-                <Route path="/trading-desk" element={<ProtectedRoute><TradingDesk /></ProtectedRoute>} />
-                <Route path="/ipo-research" element={<ProtectedRoute><IpoResearch /></ProtectedRoute>} />
-              </Routes>
-            </MainLayout>
-          </div>
-        </PortfolioProvider>
+        <Routes>
+          <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
+          <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
+          <Route element={<RequireAuth><AppShell /></RequireAuth>}>
+            <Route index element={page(<Dashboard />)} />
+            <Route path="portfolio" element={page(<Portfolio />)} />
+            <Route path="watchlist" element={page(<Watchlist />)} />
+            <Route path="alerts" element={page(<Alerts />)} />
+            <Route path="trade" element={page(<Scanner />)} />
+            <Route path="trade/planner" element={page(<Planner />)} />
+            <Route path="trade/timemachine" element={page(<TimeMachine />)} />
+            <Route path="trade/journal" element={page(<Journal />)} />
+            <Route path="research" element={page(<ResearchHome />)} />
+            <Route path="research/screener" element={page(<Screener />)} />
+            <Route path="stock/:symbol" element={page(<StockDetail />)} />
+            <Route path="ipo" element={page(<IpoList />)} />
+            <Route path="ipo/momentum" element={page(<IpoMomentum />)} />
+            <Route path="ipo/:id" element={page(<IpoDetail />)} />
+            <Route path="notifications" element={page(<Notifications />)} />
+            <Route path="settings" element={page(<Settings />)} />
+            <Route path="admin" element={<RequireAuth admin>{page(<Admin />)}</RequireAuth>} />
+            {/* Old URLs */}
+            <Route path="screener" element={<Navigate to="/research/screener" replace />} />
+            <Route path="trading-desk" element={<Navigate to="/trade" replace />} />
+            <Route path="ipo-research" element={<Navigate to="/ipo" replace />} />
+            <Route path="tradingview" element={<LegacyStockRedirect />} />
+            <Route path="tradingview/:symbol" element={<LegacyStockRedirect />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
       </AuthProvider>
     </BrowserRouter>
   )
 }
-
