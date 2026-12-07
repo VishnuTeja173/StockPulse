@@ -1,20 +1,12 @@
 import { useState, useEffect } from "react"
 import { Plus, Trash2, Search, ExternalLink, RefreshCw, TrendingUp, TrendingDown, Minus, LineChart } from "lucide-react"
 import ChartModal from "../components/ChartModal"
-
-const INITIAL_WATCHLIST = [
-  { symbol: "NIFTY50",   name: "Nifty 50 Index",          note: "Track overall market" },
-  { symbol: "BANKNIFTY", name: "Bank Nifty",               note: "Banking sector index" },
-  { symbol: "IRCTC",     name: "Indian Railway Catering",  note: "Monopoly stock" },
-]
+import { usePortfolio } from "../context/PortfolioContext"
 
 const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000"
 
 export default function Watchlist() {
-  const [watchlist, setWatchlist] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("stockpulse_watchlist")) || INITIAL_WATCHLIST }
-    catch { return INITIAL_WATCHLIST }
-  })
+  const { watchlist, saveWatchlistItem, removeWatchlistItem } = usePortfolio()
   const [form,       setForm]       = useState({ symbol: "", name: "", note: "" })
   const [showForm,   setShowForm]   = useState(false)
   const [search,     setSearch]     = useState("")
@@ -24,7 +16,7 @@ export default function Watchlist() {
 
   const filtered = watchlist.filter(s =>
     s.symbol.toLowerCase().includes(search.toLowerCase()) ||
-    s.name.toLowerCase().includes(search.toLowerCase())
+    (s.name || "").toLowerCase().includes(search.toLowerCase())
   )
 
   // Fetch live prices for all watchlist symbols
@@ -49,19 +41,19 @@ export default function Watchlist() {
   // Fetch on mount and whenever watchlist changes
   useEffect(() => { fetchPrices() }, [watchlist])
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (!form.symbol.trim()) return
-    const updated = [...watchlist, { ...form, symbol: form.symbol.toUpperCase() }]
-    setWatchlist(updated)
-    localStorage.setItem("stockpulse_watchlist", JSON.stringify(updated))
+    const symbol = form.symbol.trim().toUpperCase()
+    if (watchlist.some(item => item.symbol === symbol)) return
+    try { await saveWatchlistItem({ ...form, symbol }) }
+    catch (err) { console.error("Failed to save watchlist item:", err); return }
     setForm({ symbol: "", name: "", note: "" })
     setShowForm(false)
   }
 
-  const handleRemove = (symbol) => {
-    const updated = watchlist.filter(s => s.symbol !== symbol)
-    setWatchlist(updated)
-    localStorage.setItem("stockpulse_watchlist", JSON.stringify(updated))
+  const handleRemove = async (symbol) => {
+    try { await removeWatchlistItem(symbol) }
+    catch (err) { console.error("Failed to remove watchlist item:", err); return }
     setPrices(prev => { const p = { ...prev }; delete p[symbol]; return p })
   }
 

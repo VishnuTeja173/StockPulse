@@ -4,34 +4,108 @@ from pydantic import BaseModel
 from typing import List, Optional
 import os
 import time
+import asyncio
 from dotenv import load_dotenv
+load_dotenv()
 from services.news_service import get_stock_news
 from services.ai_service import summarize_news
 from services.stock_service import get_stock_info, get_stock_chart
 from services.screener_service import run_ma_convergence_screener
-from database import engine, Base
+from database import engine, Base, SessionLocal
 import models
-from routes import auth_routes, watchlist_routes, ta_routes
+import models_ipo  # IPO Research Platform models
+from routes import auth_routes, ta_routes, user_data_routes, trading_routes
+from routes import ipo_routes
 from auth import get_current_user
 
-# Create database tables
+# Create database tables (existing + new IPO tables)
 Base.metadata.create_all(bind=engine)
+# `create_all` does not add columns to tables created by older releases.
+with engine.begin() as conn:
+    columns = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(watchlist)").fetchall()}
+    if "company_name" not in columns:
+        conn.exec_driver_sql("ALTER TABLE watchlist ADD COLUMN company_name VARCHAR NOT NULL DEFAULT ''")
+    if "note" not in columns:
+        conn.exec_driver_sql("ALTER TABLE watchlist ADD COLUMN note VARCHAR NOT NULL DEFAULT ''")
+    paper_columns = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(paper_trades)").fetchall()}
+    paper_migrations = {
+        "range_minutes": "INTEGER NOT NULL DEFAULT 15",
+        "target_r": "FLOAT NOT NULL DEFAULT 2.0",
+        "stop_rule": "VARCHAR NOT NULL DEFAULT 'or_low'",
+        "stop_pct": "FLOAT NOT NULL DEFAULT 1.0",
+        "interval": "VARCHAR NOT NULL DEFAULT '5m'",
+        "exit_reason": "VARCHAR NULL",
+    }
+    for column, definition in paper_migrations.items():
+        if paper_columns and column not in paper_columns:
+            conn.exec_driver_sql(f"ALTER TABLE paper_trades ADD COLUMN {column} {definition}")
 
-load_dotenv()
+# Seed IPO sample data and auto-sync universe on startup
+from sample_data.seed_companies import seed_sample_data
+from services.ipo_universe_loader import ingest_full_ipo_universe
+from services.sme_ipo_universe_loader import ingest_sme_ipo_universe
+from services.upcoming_ipos_sync import sync_upcoming_and_dated_ipos
+from services.live_ipo_collector import sync_live_running_ipos
+_seed_db = SessionLocal()
+try:
+    seed_sample_data(_seed_db)
+    if _seed_db.query(models_ipo.IpoCompany).count() < 235:
+        ingest_full_ipo_universe(_seed_db)
+        ingest_sme_ipo_universe(_seed_db)
+    # Auto-sync latest IPOs that got dates (Upcoming & New issues) + live running IPO feeds
+    sync_upcoming_and_dated_ipos(_seed_db)
+    sync_live_running_ipos(_seed_db, timeout=3)
+except Exception as _e:
+    print(f"Warning during IPO universe startup seeding: {_e}")
+finally:
+    _seed_db.close()
+
+
 
 app = FastAPI(title="StockPulse API", version="2.0.0")
 
+if os.getenv("APP_ENV", "development").lower() == "production" and not os.getenv("JWT_SECRET_KEY"):
+    raise RuntimeError("JWT_SECRET_KEY must be configured in production")
+allowed_origins = [origin.strip() for origin in os.getenv(
+    "CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+).split(",") if origin.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 app.include_router(auth_routes.router)
-app.include_router(watchlist_routes.router)
+app.include_router(user_data_routes.router)
+app.include_router(trading_routes.router)
 app.include_router(ta_routes.router)
+app.include_router(ipo_routes.router)
+
+
+async def _monitor_paper_trades():
+    """Keep paper stops/targets monitored even when no browser is open."""
+    from routes.trading_routes import monitor_all_open_paper_trades
+    while True:
+        try:
+            await asyncio.to_thread(monitor_all_open_paper_trades)
+        except Exception as exc:
+            print(f"Paper-trade monitor warning: {exc}")
+        await asyncio.sleep(300)
+
+
+@app.on_event("startup")
+async def start_paper_trade_monitor():
+    app.state.paper_trade_monitor = asyncio.create_task(_monitor_paper_trades())
+
+
+@app.on_event("shutdown")
+async def stop_paper_trade_monitor():
+    task = getattr(app.state, "paper_trade_monitor", None)
+    if task:
+        task.cancel()
 
 
 @app.get("/indexes")
@@ -118,14 +192,16 @@ async def stock_batch(body: WatchlistStocks):
 async def get_ma_convergence(
     mas: List[int] = Query([20, 50, 200]), 
     force: bool = False, 
+    price_tolerance: float = 0.05,
     indexes: List[str] = Query(None),
     current_user: models.User = Depends(get_current_user)
 ):
     try:
-        # Pass indexes to screener service; if None, service will use full list
+        # Pass indexes and tolerance to screener service; if None, service will use full list
         stocks = run_ma_convergence_screener(
             ma_periods=mas, 
             tolerance_pct=0.05, 
+            price_tolerance_pct=price_tolerance,
             min_price=50.0, 
             force_refresh=force,
             indexes=indexes

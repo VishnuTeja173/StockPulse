@@ -12,3 +12,5 @@ sqlalchemy
 passlib[bcrypt]
 pyjwt
 python-multipart
+pyyaml
+pytest

@@ -40,7 +40,14 @@ def get_all_market_symbols() -> List[str]:
         pass
     return list(set(tickers))
 
-def run_ma_convergence_screener(ma_periods: List[int], tolerance_pct: float = 0.05, min_price: float = 50.0, force_refresh: bool = False, indexes: List[str] = None) -> List[Dict]:
+def run_ma_convergence_screener(
+    ma_periods: List[int],
+    tolerance_pct: float = 0.05,
+    price_tolerance_pct: float = 0.05,
+    min_price: float = 50.0,
+    force_refresh: bool = False,
+    indexes: List[str] = None
+) -> List[Dict]:
     global _screener_cache
     
     if not ma_periods or len(ma_periods) < 2:
@@ -104,16 +111,31 @@ def run_ma_convergence_screener(ma_periods: List[int], tolerance_pct: float = 0.
         
         max_ma = max(ma_values)
         min_ma = min(ma_values)
+        avg_ma = sum(ma_values) / len(ma_values)
         
-        diff_pct = (max_ma - min_ma) / min_ma
-        if diff_pct <= tolerance_pct:
+        # Condition 1: All moving averages are near each other with difference <= tolerance_pct (default 5%)
+        ma_diff_pct = (max_ma - min_ma) / min_ma
+        
+        # Condition 2: Stock is trading at a difference of up to price_tolerance_pct (default 5%) to those averages
+        price_diff_pct = (current_price - avg_ma) / avg_ma
+        
+        is_ma_converged = ma_diff_pct <= tolerance_pct
+        is_price_near_mas = (
+            abs(price_diff_pct) <= price_tolerance_pct
+            and current_price >= min_ma * (1 - price_tolerance_pct)
+            and current_price <= max_ma * (1 + price_tolerance_pct)
+        )
+        
+        if is_ma_converged and is_price_near_mas:
             company_name = ticker.replace('.NS', '')
             results.append({
                 'symbol': ticker,
                 'company_name': company_name,
                 'current_price': round(current_price, 2),
                 'mas': ma_dict,
-                'diff_pct': round(diff_pct * 100, 2)
+                'diff_pct': round(ma_diff_pct * 100, 2),
+                'price_diff_pct': round(price_diff_pct * 100, 2),
+                'avg_ma': round(avg_ma, 2),
             })
 
     results = sorted(results, key=lambda x: x['diff_pct'])

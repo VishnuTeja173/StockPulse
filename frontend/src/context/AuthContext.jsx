@@ -5,7 +5,7 @@ const AuthContext = createContext()
 
 export const useAuth = () => useContext(AuthContext)
 
-const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000"
+const apiBase = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)

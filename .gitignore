@@ -16,3 +16,9 @@ Thumbs.db
 *.db
 *.sqlite
 
+
+# Local archive of old deploy clones and downloads (not part of the app)
+_archive/
+*.zip
+backend/data/ipo_dataset/derived/
+.pytest_cache/

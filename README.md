@@ -89,15 +89,21 @@ stockpulse/
 
 ---
 
-## 🔑 Features
+## Current implementation status
 
-- ✅ **Morning Digest** — AI analysis of all your stocks in one feed
-- ✅ **Portfolio Manager** — Add/edit/remove stocks with buy price & qty
-- ✅ **Watchlist** — Track stocks you're considering
-- ✅ **Price Alerts** — Set custom price targets (notifications coming soon)
-- ✅ **Risk Signals** — High/medium/low risk flags per stock
-- ✅ **P&L Tracking** — Real-time profit & loss per holding
-- ✅ **Sentiment Analysis** — AI-powered positive/negative/neutral scoring
+- **Portfolio holdings** — Persisted per account with buy price and quantity; P&L is calculated from these holdings.
+- **Watchlist** — Persisted per account, including company name and note, and separate from owned holdings.
+- **Price alerts** — Persisted per account and evaluated every five minutes while the Alerts page is open, or on demand. Triggered alerts pause and appear in-app. Offline/background evaluation and push/email/WhatsApp delivery are not implemented.
+- **India Trading Desk** — NSE Nifty 200 daily technical scans and intraday opening-range breakouts (1m/5m bars; configurable range), per-symbol news and technical/AI analysis, configurable stop/target plans, historical replay, INR risk limits, and a two-step paper-order draft/approval flow. Paper positions are persisted per account, checked server-side every five minutes against stop/target rules, and can also be closed manually. No broker orders are sent; Yahoo Finance quotes may be delayed and are not execution prices.
+- **Morning digest** — AI/news analysis of persisted holdings.
+- **IPO research** — Universe, financial analysis, scoring, sentiment, momentum and backtesting code/UI are present; data coverage and predictive performance still require ongoing validation.
+- **Technical analysis and screener** — Charting, TA analysis and moving-average convergence views are present.
+
+### Production configuration
+
+- Set `JWT_SECRET_KEY` to a strong secret and `APP_ENV=production`; the API refuses to start in production without the secret.
+- Set `CORS_ALLOWED_ORIGINS` to comma-separated deployed frontend origins. Local development defaults to Vite localhost origins.
+- IPO ingestion and live refresh currently run during backend startup; production deployments should move these operations into controlled background jobs.
 
 ---
 

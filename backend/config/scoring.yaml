@@ -1,0 +1,426 @@
+# ──────────────────────────────────────────────────────────────────────
+# IPO Long-Term Research Scoring Engine Configuration
+# Version: 1.0
+# All weights, thresholds, bands, and sector profiles are defined here.
+# Changes here recalculate scores without code modifications.
+# ──────────────────────────────────────────────────────────────────────
+
+version: "1.0"
+
+# ═══════════════════════════════════════════════════════════════════════
+# 1. FINAL RESEARCH SCORE & INVESTMENT SETUP SCORE WEIGHTS
+# ═══════════════════════════════════════════════════════════════════════
+final_score_weights:
+  fundamental_quality: 0.50
+  business_quality: 0.15
+  governance: 0.10
+  valuation: 0.15
+  ipo_quality: 0.10
+
+investment_setup_weights:
+  fundamental_quality: 0.35
+  business_quality: 0.20
+  valuation: 0.25
+  governance: 0.10
+  risk_quality: 0.10       # Calculated as (100 - risk_score)
+
+# ═══════════════════════════════════════════════════════════════════════
+# 2. FUNDAMENTAL QUALITY SCORE WEIGHTS (Normalized to 0–100)
+# ═══════════════════════════════════════════════════════════════════════
+fundamental_weights:
+  growth: 0.30
+  profitability: 0.30
+  cash_flow: 0.20
+  balance_sheet: 0.20
+
+# ═══════════════════════════════════════════════════════════════════════
+# 3. GROWTH SCORE (0–100)
+# ═══════════════════════════════════════════════════════════════════════
+growth:
+  weights:
+    revenue_cagr_3y: 0.25
+    pat_cagr_3y: 0.25
+    eps_cagr_3y: 0.15
+    latest_rev_yoy: 0.10
+    latest_pat_yoy: 0.10
+    consistency: 0.15
+
+  revenue_cagr_bands:
+    - [30.0, 100]
+    - [25.0, 90]
+    - [20.0, 80]
+    - [15.0, 70]
+    - [10.0, 55]
+    - [5.0, 40]
+    - [0.0, 25]
+    - [-9999.0, 0]
+
+  pat_cagr_bands:
+    - [35.0, 100]
+    - [30.0, 90]
+    - [25.0, 80]
+    - [20.0, 70]
+    - [10.0, 55]
+    - [5.0, 40]
+    - [0.0, 25]
+    - [-9999.0, 0]
+
+  eps_cagr_bands:
+    - [30.0, 100]
+    - [25.0, 90]
+    - [20.0, 80]
+    - [15.0, 70]
+    - [10.0, 55]
+    - [5.0, 40]
+    - [0.0, 25]
+    - [-9999.0, 0]
+
+  revenue_yoy_bands:
+    - [30.0, 100]
+    - [20.0, 85]
+    - [12.0, 70]
+    - [5.0, 50]
+    - [0.0, 25]
+    - [-9999.0, 0]
+
+  pat_yoy_bands:
+    - [35.0, 100]
+    - [25.0, 85]
+    - [15.0, 70]
+    - [5.0, 50]
+    - [0.0, 25]
+    - [-9999.0, 0]
+
+  consistency_ratios:
+    - [1.00, 100]  # Positive every year
+    - [0.80, 85]   # Positive 4/5 or 80%+
+    - [0.60, 65]   # Positive 3/5 or 60%+
+    - [0.40, 40]   # Positive 2/5 or 40%+
+    - [0.00, 20]   # <= 1/5 or 20% or less
+
+# ═══════════════════════════════════════════════════════════════════════
+# 4. PROFITABILITY SCORE (0–100)
+# ═══════════════════════════════════════════════════════════════════════
+profitability:
+  weights:
+    roce: 0.35
+    roe: 0.20
+    ebitda_margin: 0.20
+    pat_margin: 0.15
+    margin_consistency: 0.10
+
+  roce_bands:
+    - [25.0, 100]
+    - [20.0, 90]
+    - [15.0, 75]
+    - [12.0, 60]
+    - [8.0, 40]
+    - [5.0, 20]
+    - [-9999.0, 0]
+
+  roe_bands:
+    - [25.0, 100]
+    - [20.0, 90]
+    - [15.0, 75]
+    - [10.0, 55]
+    - [5.0, 30]
+    - [0.0, 10]
+    - [-9999.0, 0]
+
+  ebitda_margin_bands:
+    - [25.0, 100]
+    - [20.0, 88]
+    - [15.0, 75]
+    - [10.0, 55]
+    - [5.0, 35]
+    - [0.0, 15]
+    - [-9999.0, 0]
+
+  pat_margin_bands:
+    - [18.0, 100]
+    - [12.0, 85]
+    - [8.0, 70]
+    - [5.0, 50]
+    - [2.0, 30]
+    - [0.0, 10]
+    - [-9999.0, 0]
+
+  leverage_adjustment:
+    high_de_threshold: 1.5
+    extreme_de_threshold: 2.0
+    penalty_factor_high: 0.80     # Cap ROE score to 80% if D/E > 1.5
+    penalty_factor_extreme: 0.60  # Cap ROE score to 60% if D/E > 2.0
+
+# ═══════════════════════════════════════════════════════════════════════
+# 5. CASH FLOW QUALITY SCORE (0–100)
+# ═══════════════════════════════════════════════════════════════════════
+cash_flow:
+  weights:
+    cfo_to_pat: 0.40
+    fcf_consistency: 0.25
+    cfo_growth: 0.15
+    fcf_to_pat: 0.10
+    working_capital_quality: 0.10
+
+  cfo_to_pat_bands:
+    - [100.0, 100]
+    - [90.0, 95]
+    - [75.0, 80]
+    - [60.0, 60]
+    - [50.0, 40]
+    - [30.0, 20]
+    - [-9999.0, 0]
+
+  fcf_to_pat_bands:
+    - [70.0, 100]
+    - [50.0, 85]
+    - [30.0, 70]
+    - [10.0, 50]
+    - [0.0, 30]
+    - [-9999.0, 0]
+
+  working_capital:
+    receivable_days_good: 60
+    receivable_days_warn: 90
+    inventory_days_good: 60
+    inventory_days_warn: 90
+    ccc_good: 45
+    ccc_warn: 90
+
+# ═══════════════════════════════════════════════════════════════════════
+# 6. BALANCE SHEET SCORE (0–100)
+# ═══════════════════════════════════════════════════════════════════════
+balance_sheet:
+  weights:
+    debt_to_equity: 0.30
+    net_debt_to_ebitda: 0.20
+    interest_coverage: 0.20
+    debt_trend: 0.20
+    liquidity: 0.10
+
+  debt_to_equity_bands:
+    - [0.20, 100]   # D/E <= 0.20
+    - [0.40, 90]    # 0.21–0.40
+    - [0.60, 80]    # 0.41–0.60
+    - [1.00, 65]    # 0.61–1.00
+    - [1.50, 45]    # 1.01–1.50
+    - [2.00, 25]    # 1.51–2.00
+    - [9999.0, 0]   # > 2.00
+
+  net_debt_to_ebitda_bands:
+    - [0.50, 100]
+    - [1.00, 90]
+    - [2.00, 75]
+    - [3.00, 50]
+    - [4.00, 25]
+    - [9999.0, 0]
+
+  interest_coverage_bands:
+    - [10.0, 100]
+    - [5.0, 85]
+    - [3.0, 70]
+    - [2.0, 50]
+    - [1.5, 30]
+    - [1.0, 15]
+    - [-9999.0, 0]
+
+  current_ratio_bands:
+    - [2.0, 100]
+    - [1.5, 85]
+    - [1.2, 70]
+    - [1.0, 50]
+    - [0.8, 25]
+    - [-9999.0, 10]
+
+# ═══════════════════════════════════════════════════════════════════════
+# 7. BUSINESS QUALITY & MOAT SCORE (0–100)
+# ═══════════════════════════════════════════════════════════════════════
+business_quality:
+  weights:
+    scalability: 0.20
+    industry_structure: 0.15
+    moat: 0.20
+    customer_diversification: 0.10
+    pricing_power: 0.10
+    capital_efficiency: 0.10
+    cyclicality_resilience: 0.10
+    management_execution: 0.05
+
+  moat_factors:
+    entry_barriers: 0.15
+    switching_costs: 0.15
+    brand_strength: 0.15
+    technology_ip: 0.15
+    distribution_network: 0.10
+    cost_advantage: 0.10
+    network_effects: 0.10
+    regulatory_licenses: 0.10
+
+  customer_concentration_bands:
+    - [30.0, 95]   # Top 5 < 30% -> low concentration
+    - [50.0, 75]   # Top 5 30–50% -> moderate
+    - [70.0, 50]   # Top 5 50–70% -> high
+    - [100.0, 25]  # Top 5 > 70% -> very high
+
+# ═══════════════════════════════════════════════════════════════════════
+# 8. GOVERNANCE SCORE (0–100)
+# ═══════════════════════════════════════════════════════════════════════
+governance:
+  weights:
+    promoter_holding_stability: 0.20
+    promoter_pledge: 0.20
+    related_party_transactions: 0.20
+    auditor_history: 0.15
+    management_changes: 0.10
+    capital_allocation: 0.10
+    other_events: 0.05
+
+  pledge_penalties:
+    zero: { max_pct: 0.0, score: 100, warning: null }
+    minor: { max_pct: 5.0, score: 85, warning: "Promoter pledge <= 5%" }
+    moderate: { max_pct: 10.0, score: 65, warning: "Promoter pledge between 5% and 10%" }
+    significant: { max_pct: 25.0, score: 40, warning: "Significant promoter pledge between 10% and 25%" }
+    severe: { max_pct: 100.0, score: 10, warning: "Severe promoter pledge > 25%" }
+
+# ═══════════════════════════════════════════════════════════════════════
+# 9. VALUATION SCORE (0–100)
+# ═══════════════════════════════════════════════════════════════════════
+valuation:
+  weights:
+    pe_vs_peers: 0.25
+    ev_ebitda_vs_peers: 0.20
+    sector_appropriate: 0.15
+    growth_vs_valuation: 0.20
+    historical_valuation: 0.20
+
+  peer_comparison_bands:
+    # Based on premium/discount vs peer median
+    # (Company - Peer) / Peer * 100
+    - [-30.0, 100]  # >= 30% discount
+    - [-20.0, 90]   # 20–29.99% discount
+    - [-10.0, 80]   # 10–19.99% discount
+    - [0.0, 70]     # 0–9.99% discount
+    - [10.0, 60]    # 0–10% premium
+    - [20.0, 45]    # 10–20% premium
+    - [30.0, 30]    # 20–30% premium
+    - [9999.0, 15]  # > 30% premium
+
+  peg_bands:
+    - [0.8, 100]    # PEG < 0.8
+    - [1.2, 85]     # 0.8–1.2
+    - [1.8, 65]     # 1.2–1.8
+    - [2.5, 45]     # 1.8–2.5
+    - [3.5, 25]     # 2.5–3.5
+    - [9999.0, 10]  # > 3.5
+
+# ═══════════════════════════════════════════════════════════════════════
+# 10. IPO QUALITY SCORE (0–100)
+# ═══════════════════════════════════════════════════════════════════════
+ipo_quality:
+  weights:
+    ipo_valuation: 0.25
+    fresh_issue_purpose: 0.20
+    ofs_promoter_selling: 0.15
+    use_of_proceeds: 0.15
+    financial_track_record: 0.10
+    issue_structure: 0.05
+    anchor_institutional: 0.05
+    ipo_specific_risks: 0.05
+
+  fresh_issue_ratio_bands:
+    - [80.0, 100]   # Fresh issue >= 80% (capital goes into business)
+    - [60.0, 85]
+    - [40.0, 70]
+    - [20.0, 45]
+    - [0.0, 20]     # Pure OFS (promoters cashing out)
+
+# ═══════════════════════════════════════════════════════════════════════
+# 11. RISK SCORE (0–100, HIGHER = MORE RISK)
+# ═══════════════════════════════════════════════════════════════════════
+risk:
+  weights:
+    financial_risk: 0.15
+    cash_flow_risk: 0.15
+    valuation_risk: 0.15
+    governance_risk: 0.15
+    customer_concentration: 0.10
+    industry_cyclicality: 0.10
+    regulatory_risk: 0.10
+    execution_risk: 0.05
+    liquidity_risk: 0.05
+    other_material_risks: 0.05
+
+# ═══════════════════════════════════════════════════════════════════════
+# 12. CONFIDENCE SCORE (0–100, HIGHER = MORE CONFIDENCE)
+# ═══════════════════════════════════════════════════════════════════════
+confidence:
+  weights:
+    five_year_history: 0.20
+    three_year_history: 0.15
+    audited_financials: 0.15
+    cash_flow_history: 0.15
+    shareholding_governance: 0.10
+    peer_comparison_availability: 0.10
+    post_listing_history: 0.10
+    source_quality: 0.05
+
+# ═══════════════════════════════════════════════════════════════════════
+# 13. RESEARCH STATUS CLASSIFICATION THRESHOLDS
+# ═══════════════════════════════════════════════════════════════════════
+status_rules:
+  strong_research_candidate:
+    min_final_score: 85.0
+    max_risk: 25.0
+    min_confidence: 70.0
+  research_candidate:
+    min_final_score: 75.0
+    max_risk: 40.0
+    min_confidence: 55.0
+  watch:
+    min_final_score: 65.0
+  neutral:
+    max_final_score: 64.99
+  insufficient_data:
+    max_confidence: 40.0
+
+# ═══════════════════════════════════════════════════════════════════════
+# 14. CRITICAL RISK OVERRIDES (Hard rules that override to HIGH RISK)
+# ═══════════════════════════════════════════════════════════════════════
+critical_overrides:
+  max_promoter_pledge_pct: 50.0
+  max_debt_to_equity: 3.0
+  consecutive_negative_cfo: 3
+  accounting_qualification: true
+  severe_regulatory_action: true
+  negative_net_worth: true
+
+# ═══════════════════════════════════════════════════════════════════════
+# 15. SECTOR-SPECIFIC PROFILES
+# ═══════════════════════════════════════════════════════════════════════
+sector_profiles:
+  Banking:
+    primary_metrics: ["P/B", "ROE", "ROA", "GNPA", "NNPA", "NIM", "CAR"]
+    balance_sheet_de_exempt: true
+    default_valuation_metric: "pb"
+  NBFC:
+    primary_metrics: ["P/B", "ROE", "ROA", "GNPA", "NNPA", "AUM_growth", "CAR"]
+    balance_sheet_de_exempt: true
+    default_valuation_metric: "pb"
+  Technology:
+    primary_metrics: ["P/E", "EV/EBITDA", "Revenue_Growth", "FCF", "ROCE"]
+    default_valuation_metric: "pe"
+  Manufacturing:
+    primary_metrics: ["P/E", "EV/EBITDA", "ROCE", "FCF", "Capacity_Util"]
+    default_valuation_metric: "ev_ebitda"
+  Healthcare:
+    primary_metrics: ["P/E", "EV/EBITDA", "ROCE", "FDA_compliance", "R&D"]
+    default_valuation_metric: "pe"
+  Consumer Staples:
+    primary_metrics: ["P/E", "ROCE", "Volume_Growth", "Working_Capital"]
+    default_valuation_metric: "pe"
+  Industrials:
+    primary_metrics: ["EV/EBITDA", "ROCE", "Order_Book", "CFO/PAT"]
+    default_valuation_metric: "ev_ebitda"
+  Real Estate:
+    primary_metrics: ["P/NAV", "Pre_Sales", "Debt/Equity", "Collections"]
+    default_valuation_metric: "pe"

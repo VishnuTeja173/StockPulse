@@ -8,6 +8,8 @@ import Watchlist from "./pages/Watchlist"
 import Alerts from "./pages/Alerts"
 import Screener from "./pages/Screener"
 import TradingViewHub from "./pages/TradingViewHub"
+import IpoResearch from "./pages/IpoResearch"
+import TradingDesk from "./pages/TradingDesk"
 import Login from "./pages/Login"
 import Register from "./pages/Register"
 
@@ -46,6 +48,8 @@ export default function App() {
                 <Route path="/tradingview" element={<ProtectedRoute><TradingViewHub /></ProtectedRoute>} />
                 <Route path="/tradingview/:symbol" element={<ProtectedRoute><TradingViewHub /></ProtectedRoute>} />
                 <Route path="/alerts" element={<ProtectedRoute><Alerts /></ProtectedRoute>} />
+                <Route path="/trading-desk" element={<ProtectedRoute><TradingDesk /></ProtectedRoute>} />
+                <Route path="/ipo-research" element={<ProtectedRoute><IpoResearch /></ProtectedRoute>} />
               </Routes>
             </MainLayout>
           </div>

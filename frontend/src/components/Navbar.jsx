@@ -1,12 +1,15 @@
 import { Link, useLocation } from "react-router-dom"
+import { createElement } from "react"
 import { useAuth } from "../context/AuthContext"
-import { BarChart2, Briefcase, Bell, Settings, Zap, Activity, TrendingUp } from "lucide-react"
+import { BarChart2, Briefcase, Bell, Zap, Activity, TrendingUp, Building2, CandlestickChart } from "lucide-react"
 
 const navLinks = [
   { path: "/",            label: "Digest",      icon: Zap },
   { path: "/portfolio",   label: "Portfolio",   icon: Briefcase },
   { path: "/watchlist",   label: "Watchlist",   icon: BarChart2 },
   { path: "/screener",    label: "Screener",    icon: Activity },
+  { path: "/trading-desk",label: "Trading Desk",icon: CandlestickChart },
+  { path: "/ipo-research",label: "IPO Research",icon: Building2 },
   { path: "/tradingview", label: "TradingView", icon: TrendingUp },
   { path: "/alerts",      label: "Alerts",      icon: Bell },
 ]
@@ -32,7 +35,7 @@ export default function Navbar() {
 
       {/* Nav Links */}
       <div className="flex items-center gap-1">
-        {navLinks.map(({ path, label, icon: Icon }) => {
+        {navLinks.map(({ path, label, icon }) => {
           const active = pathname === path
           return (
             <Link key={path} to={path}
@@ -42,7 +45,7 @@ export default function Navbar() {
                 color: active ? "#6ee7b7" : "var(--muted)",
                 background: active ? "rgba(110,231,183,0.1)" : "transparent",
               }}>
-              <Icon size={15} />
+              {createElement(icon, { size: 15 })}
               <span className="hidden md:block">{label}</span>
             </Link>
           )

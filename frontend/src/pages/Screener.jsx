@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext"
 import ChartModal from "../components/ChartModal"
 
 
-const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000"
+const apiBase = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
 
 export default function Screener() {
   const { token } = useAuth()
@@ -75,13 +75,7 @@ export default function Screener() {
       })
       if (!res.ok) throw new Error("Failed to fetch screener data")
       const data = await res.json()
-      const filtered = (data.screener_results || []).filter(r => {
-  // Ensure current price is above all moving averages (slightly above)
-  const masValues = Object.values(r.mas || {});
-  const aboveAll = masValues.every(ma => r.current_price > ma);
-  return aboveAll;
-});
-setResults(filtered);
+      setResults(data.screener_results || [])
     } catch (err) {
       setError("Failed to load screener data. Backend might be busy or offline.")
     } finally {
@@ -112,7 +106,7 @@ setResults(filtered);
           </h1>
           <p className="text-sm mt-1 flex items-center gap-2" style={{ color: "var(--muted)" }}>
             <ShieldCheck size={14} style={{ color: "#6ee7b7" }} />
-            Find stocks experiencing Moving Average convergence squeezes
+            Find stocks where all moving averages converge within 5% and the stock is trading within 5% of the averages
           </p>
         </div>
       </div>
@@ -218,12 +212,23 @@ setResults(filtered);
                 </div>
               </div>
 
-              {/* Spread badge */}
-              <div className="mb-3">
+              {/* Spread & Price to MA Badges */}
+              <div className="flex flex-wrap items-center gap-2 mb-3">
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-semibold"
-                  style={{ background: "rgba(110,231,183,0.15)", color: "#6ee7b7" }}>
-                  Spread: {r.diff_pct}%
+                  style={{ background: "rgba(110,231,183,0.15)", color: "#6ee7b7" }}
+                  title="Spread between highest and lowest moving average (max 5%)">
+                  MA Spread: {r.diff_pct}%
                 </span>
+                {r.price_diff_pct !== undefined && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-semibold"
+                    style={{
+                      background: Math.abs(r.price_diff_pct) <= 2 ? "rgba(96,165,250,0.15)" : "rgba(245,158,11,0.15)",
+                      color: Math.abs(r.price_diff_pct) <= 2 ? "#60a5fa" : "#f59e0b"
+                    }}
+                    title="Difference between current price and moving averages (max 5%)">
+                    Price to MAs: {r.price_diff_pct > 0 ? "+" : ""}{r.price_diff_pct}%
+                  </span>
+                )}
               </div>
 
               {/* Dynamic MAs */}
