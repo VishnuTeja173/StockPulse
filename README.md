@@ -1,123 +1,125 @@
-# 📊 StockPulse — AI-Powered Portfolio Digest for Indian Retail Investors
+# StockPulse
 
-> Get a personalized morning news digest for every stock in your portfolio, with plain-English AI analysis and risk signals.
+A personal workspace for investing and paper-trading on the NSE, for one person and a few friends.
 
----
+| Area | What it does |
+|---|---|
+| **Home** | Market pulse, regime, and an AI portfolio digest |
+| **Invest** | Portfolio with live P&L, watchlist with notes, and alerts (price, percent move, time, plan stop/target/flat-by), evaluated on the server every 2 minutes |
+| **Trade** (paper only) | Scanner (live, ORB, daily), Planner, Monte Carlo Time Machine, and Journal |
+| **Research** | Stock detail (chart, technicals, news, AI take), MA-convergence screener, IPO research and listing momentum |
+| **Inbox** | Notifications, plus optional Web Push through the installable PWA |
+| **Admin** | Background jobs, IPO data pipeline and model tooling, users |
 
-## 🚀 Quick Start (Local Development)
+**Planner:** stop and target rules, 4-limit sizing and a risk gate.
 
-### Prerequisites
-- Node.js 18+ and Python 3.10+
-- A free Gemini API key from https://aistudio.google.com/app/apikey
+**Time Machine:** replays a plan 10,000 times, seeded.
 
-### 1. Backend Setup
-```bash
-cd backend
-pip install -r requirements.txt
+**Journal:** win rate, expectancy and an equity curve.
 
-# Copy env file and add your Gemini key
-cp .env.example .env
-# Edit .env and add your GEMINI_API_KEY
+The trading engine is an Indian adaptation of the *day-trader* skill:
+- NSE calendar, 09:15–15:30 IST session, entry window from 09:30 to 15:00
+- 0.05 tick size, square-off at 15:15
+- Wilder RSI and an ATR stop
 
-# Start backend
-uvicorn main:app --reload --port 8000
+See [DESIGN.md](DESIGN.md) for the architecture and rules, and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for how it got here.
+
+> Research and paper trading only. Market data comes from Yahoo Finance and may be delayed. Nothing here is investment advice.
+
+## Layout
+
+```
+backend/   FastAPI app (Python 3.12)
+  app/core       config, logging, errors, cache, security
+  app/db         SQLAlchemy session + Alembic migrations (python -m app.db.migrate)
+  app/market     data provider, NSE calendar, universe, indicators, regime
+  app/ai         one Gemini client
+  app/jobs       APScheduler jobs (alerts, paper-trade monitor, 15:15 square-off, IPO sync)
+  app/domains    auth, market, portfolio, alerts, notifications, digest, screener,
+                 research, trading, ipo, admin   (router + service per domain)
+  services/      IPO scoring/buy/momentum engines
+  data/          IPO dataset and curated data files
+  tests/         pytest (trading rules, API, IPO engines)
+frontend/  React 19 + Vite + Tailwind + TanStack Query (PWA)
+  src/lib        API client, auth, formatters, hooks
+  src/ui         design-system components
+  src/components app shell, charts, search, notification bell
+  src/features   one folder per area (home, invest, trade, research, ipo, settings, admin)
+  src/test       Vitest page smoke tests on captured API payloads
 ```
 
-### 2. Frontend Setup
+## Run locally
+
+Prerequisites: Python 3.12 and Node 20 or later.
+
 ```bash
+# backend
+cd backend
+python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+cp .env.example .env                                  # optional: add GEMINI_API_KEY
+python -m app.db.migrate                              # creates/updates backend/stockpulse.db
+uvicorn main:app --reload --port 8000
+
+# frontend (new terminal)
 cd frontend
 npm install
-npm run dev
+npm run dev                                            # http://localhost:5173
 ```
 
-App runs at: http://localhost:5173
+On Windows, `start-stockpulse.bat` starts both servers.
 
----
+**Make yourself admin.** Register in the UI, then run:
 
-## 🏗️ Project Structure
-
-```
-stockpulse/
-├── backend/
-│   ├── main.py                 # FastAPI app
-│   ├── services/
-│   │   ├── stock_service.py    # yfinance — live NSE/BSE prices (free)
-│   │   ├── news_service.py     # Google News RSS — stock news (free)
-│   │   └── ai_service.py       # Gemini 1.5 Flash — AI summaries (free)
-│   ├── requirements.txt
-│   ├── render.yaml             # Render deployment config
-│   └── .env.example
-└── frontend/
-    ├── src/
-    │   ├── pages/              # Dashboard, Portfolio, Watchlist, Alerts
-    │   ├── components/         # StockCard, Navbar, Stats, Skeleton
-    │   └── context/            # Portfolio state (localStorage)
-    ├── vercel.json             # Vercel deployment config
-    └── .env                    # API URL config
+```bash
+cd backend && python scripts/make_admin.py you@example.com     # --revoke to undo
 ```
 
----
+On the first start, the IPO universe loads automatically if its table is empty (`BOOTSTRAP_IPO_DATA`). After that it refreshes at 08:30 and 18:30 IST. You can also refresh it from Admin → IPO data.
 
-## 🆓 Free Tools Used (Zero Cost to Run)
+## Configuration (`backend/.env`)
 
-| Tool | Purpose | Limit |
-|------|---------|-------|
-| **yfinance** | Live NSE/BSE stock prices | Unlimited |
-| **Google News RSS** | Stock-specific news feed | Unlimited |
-| **Gemini 1.5 Flash** | AI news summarization | 15 req/min free |
-| **Render (free tier)** | Backend hosting | 750 hrs/month |
-| **Vercel (free tier)** | Frontend hosting | Unlimited |
+| Variable | Default | Notes |
+|---|---|---|
+| `APP_ENV` | `development` | `production` makes `JWT_SECRET_KEY` required and turns off dev tools |
+| `JWT_SECRET_KEY` | dev key | Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+| `JWT_TTL_MINUTES` | `10080` | 7 days |
+| `DATABASE_URL` | SQLite file | Postgres URL in production |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | empty, `gemini-flash-latest` | AI digests and IPO sentiment. Without a key, the app falls back to rule-based text |
+| `CORS_ALLOWED_ORIGINS` | localhost:5173 | Comma-separated frontend origins |
+| `SCHEDULER_ENABLED` | `true` | Background jobs |
+| `BOOTSTRAP_IPO_DATA` | `true` | Loads the IPO universe on first start |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | empty | Web Push. Generate a key pair with `npx web-push generate-vapid-keys` |
+| `LOG_LEVEL` | `INFO` | |
 
----
+Frontend: `VITE_API_URL` is the backend URL. It defaults to `http://127.0.0.1:8000`.
 
-## 🌍 Deploy to Production
+## Tests
 
-### Backend → Render (Free)
-1. Push `backend/` to a GitHub repo
-2. Go to https://render.com → New Web Service
-3. Connect your GitHub repo
-4. Set build command: `pip install -r requirements.txt`
-5. Set start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-6. Add env variable: `GEMINI_API_KEY = your_key`
-7. Deploy → copy your Render URL
+```bash
+cd backend  && ruff check app tests && python -m pytest -q
+cd frontend && npx eslint src && npm test && npm run build
+```
 
-### Frontend → Vercel (Free)
-1. Push `frontend/` to GitHub
-2. Go to https://vercel.com → Import project
-3. Add env variable: `VITE_API_URL = https://your-render-url.onrender.com`
-4. Deploy → your app is live!
+GitHub Actions runs the same checks on every push and pull request (`.github/workflows/ci.yml`).
 
----
+## Deploy (free tier)
 
-## Current implementation status
+**Backend on Render.** Create a new **Blueprint** from this repo. [`render.yaml`](render.yaml) provisions:
+- a free Postgres database;
+- the API service, which runs migrations on start and has a health check on `/healthz`;
+- a generated `JWT_SECRET_KEY`.
 
-- **Portfolio holdings** — Persisted per account with buy price and quantity; P&L is calculated from these holdings.
-- **Watchlist** — Persisted per account, including company name and note, and separate from owned holdings.
-- **Price alerts** — Persisted per account and evaluated every five minutes while the Alerts page is open, or on demand. Triggered alerts pause and appear in-app. Offline/background evaluation and push/email/WhatsApp delivery are not implemented.
-- **India Trading Desk** — NSE Nifty 200 daily technical scans and intraday opening-range breakouts (1m/5m bars; configurable range), per-symbol news and technical/AI analysis, configurable stop/target plans, historical replay, INR risk limits, and a two-step paper-order draft/approval flow. Paper positions are persisted per account, checked server-side every five minutes against stop/target rules, and can also be closed manually. No broker orders are sent; Yahoo Finance quotes may be delayed and are not execution prices.
-- **Morning digest** — AI/news analysis of persisted holdings.
-- **IPO research** — Universe, financial analysis, scoring, sentiment, momentum and backtesting code/UI are present; data coverage and predictive performance still require ongoing validation.
-- **Technical analysis and screener** — Charting, TA analysis and moving-average convergence views are present.
+Then set these values in the dashboard:
+- `CORS_ALLOWED_ORIGINS`: your Vercel URL.
+- `GEMINI_API_KEY`: optional.
+- The VAPID keys: optional.
 
-### Production configuration
+The repo also includes a `backend/Dockerfile` for any container host.
 
-- Set `JWT_SECRET_KEY` to a strong secret and `APP_ENV=production`; the API refuses to start in production without the secret.
-- Set `CORS_ALLOWED_ORIGINS` to comma-separated deployed frontend origins. Local development defaults to Vite localhost origins.
-- IPO ingestion and live refresh currently run during backend startup; production deployments should move these operations into controlled background jobs.
+**Frontend on Vercel.** Import the repo with the root directory set to `frontend`, and set `VITE_API_URL` to the Render URL. `vercel.json` handles the SPA rewrites.
 
----
-
-## 📱 Upcoming (Phase 2)
-- WhatsApp digest delivery via Twilio
-- Zerodha Kite API integration (auto-import portfolio)
-- Hindi language support
-- Panic-sell prevention alerts
-
----
-
-## 🛠️ Built With
-- **Frontend:** React + Vite + TailwindCSS
-- **Backend:** FastAPI + Python
-- **AI:** Google Gemini 1.5 Flash
-- **Data:** yfinance + Google News RSS
-- **Deploy:** Vercel + Render
+**Free-tier caveats:**
+- Render's free instance sleeps after 15 minutes without traffic, and the scheduler sleeps with it. Alerts aren't evaluated while it's asleep. On wake-up, the app squares off any paper positions left open past 15:15.
+- An external uptime pinger on `/healthz` during market hours keeps the instance awake.
+- Free Postgres databases on Render expire after 30 days unless upgraded.

@@ -1,5 +1,5 @@
 #!/bin/bash
-echo "🚀 Starting StockPulse Frontend..."
-cd frontend
-npm install -q
+set -e
+cd "$(dirname "$0")/frontend"
+npm install
 npm run dev

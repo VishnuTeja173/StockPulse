@@ -1,6 +1,6 @@
 # StockPulse — Design Document
 
-**Status:** Draft v1 · **Date:** 2026-12-07 · **Companion:** [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
+**Status:** v1, implemented (see the as-built notes in §4.1 and §4.3) · **Date:** 2026-12-07 · **Companion:** [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 
 StockPulse was built one feature at a time. This document takes stock of what exists, lists every gap found, and defines the target application that the implementation plan builds towards.
 
@@ -253,6 +253,14 @@ backend/
 3. Nothing runs at import time. Startup work goes in `lifespan`, and recurring work goes in `jobs/`.
 4. The URL paths of existing endpoints are kept during migration. New endpoints go under `/api/v1/...`, and old paths stay as aliases until the frontend switches.
 
+**As built (where it differs from the layout above):**
+- **Models:** SQLAlchemy models stay in `backend/models.py` and `backend/models_ipo.py`. They aren't split per domain, because Alembic and the IPO engines import them from there.
+- **IPO engines:** the scoring, buy, listing-day, sentiment and momentum engines and the dataset trainer stay in `backend/services/`. `app/domains/ipo/` holds the router, the read service and `ingest.py`, the single pipeline.
+- **Domains:** trading is `rules.py` (pure rules), `setups.py`, `scanner.py`, `timemachine.py`, `journal.py`, `service.py` and `router.py`. Watchlist lives in `portfolio/`. Stock detail is `research/`, and the market pulse and search are in `market/`.
+- **URLs:** existing families keep their paths: `/auth`, `/user/*`, `/api/trading/*`, `/api/ipo/*`, `/screener/*`, `/stock/*`. The new families are under `/api/v1/` (market, notifications, digest, research, admin).
+- **Migrations** run with `python -m app.db.migrate`. On a fresh database it runs Alembic `upgrade head`; on a database created before Alembic it stamps the baseline. Render runs it in the start command, because pre-deploy is paid-only.
+- **Tests:** `tests/test_trading_rules.py` holds the rule unit tests, `tests/test_api.py` the TestClient flows with frozen clocks, plus the existing IPO engine tests.
+
 ### 4.2 Scheduled jobs (APScheduler, in-process, single worker)
 
 | Job | Schedule (IST) | Purpose |
@@ -260,7 +268,7 @@ backend/
 | `evaluate_alerts` | Every 2 min, 09:15–15:30 on trading days | Evaluate all active alerts server-side and write `notifications` |
 | `monitor_paper_trades` | Every 1 min during the session | Stop and target fills |
 | `square_off` | 15:15 on trading days | Close all OPEN paper trades at market (flat-by, T3) |
-| `ipo_live_sync` | 08:30 and 18:00 daily | NSE current/upcoming plus GMP; re-run Buy % for active IPOs |
+| `ipo_live_sync` | 08:30 and 18:30 daily | NSE current/upcoming plus GMP; re-run Buy % for active IPOs |
 | `ipo_sentiment_refresh` | Every 6 h | Refresh sentiment for active and upcoming IPOs |
 | `warm_universe_cache` | 09:00 trading days | Prefetch daily bars for the scanner universe |
 
@@ -285,6 +293,13 @@ frontend/src/
 - **Server state:** TanStack Query. **Client state:** `AuthContext` only (the user and the token). Remove `PortfolioContext`; its data becomes queries.
 - **Design tokens** in `tailwind.config.js`: one dark theme with surface, card, border, accent, success (green), danger (red) and warn; fonts DM Sans for UI and JetBrains Mono for numbers. Pages use only `ui/` components, with no inline style objects.
 - **Layout:** pages use one container width (`max-w-7xl`) and one `PageHeader`.
+
+**As built:**
+- **Charts:** they live in `src/components/`: `PriceChart.jsx`, and `SimCharts.jsx` with FanChart, Histogram and EquityCurve.
+- **App shell:** the shell, `SymbolSearch`, `NotificationBell` and `MarketStatusPill` are also in `src/components/`. The routes are in `src/App.jsx`, lazy-loaded.
+- **Auth:** auth state is in `lib/auth.jsx` and `lib/authContext.js`. Shared queries are in `lib/hooks.js`.
+- **Kit:** the `ui/` kit is a single `ui/index.jsx`. It has no Toast: mutation results are shown inline next to the action.
+- **Tests:** `src/test/pages.test.jsx` renders every route against real API responses captured in `src/test/fixtures.json`.
 
 ### 4.4 Data model changes
 

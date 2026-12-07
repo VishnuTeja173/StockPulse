@@ -22,6 +22,26 @@ flowchart LR
 
 Suggested order for one developer: P0 → P1 → P3 → P2 → P4 → P5 → P6 → P7 → P8. P6 and P7 can be swapped.
 
+## Status (2026-12-07): all phases implemented on `refactor/consolidation`
+
+| Phase | Status | Notes and deviations |
+|---|---|---|
+| P0 | ✅ | DB untracked. Dataset moved to `backend/data/ipo_dataset/`. Old material archived to the gitignored `_archive/`. `fly.toml` removed. `scripts/make_admin.py <email>`. |
+| P1 | ✅ | Config, Alembic (0001 baseline, 0002 removes sample IPOs), lifespan, APScheduler with `job_runs`, data provider in a threadpool, one Gemini client, one news fetcher, one universe, error shape `{detail, code, request_id}`, `/healthz` and `/readyz`. |
+| P2 | ✅ | `app/domains/*`. Models stay in `models.py`/`models_ipo.py` and the IPO engines stay in `services/` (see DESIGN §4.1, as built). |
+| P3 | ✅ | `lib/api.js`, TanStack Query, `ui/` kit, AppShell (grouped sidebar plus drawer; no bottom bar), PriceChart, SymbolSearch, PWA colours. |
+| P4 | ✅ | Every page rewritten under `src/features/`. Old pages, contexts and components deleted. Legacy URLs redirect. |
+| P5 | ✅ | Full rule set with 38 unit tests. The time machine runs about 0.6 s on 60 days of live data. Sessions need full bars only through flat-by; up to 3 interior gaps are filled, because Yahoo routinely drops late bars. |
+| P6 | ✅ | Server-side alert evaluation every 2 min, notification inbox and bell, plan alerts on approve, optional Web Push (`push-sw.js`). |
+| P7 | ✅ | One ingestion pipeline (`app/domains/ipo/ingest.py`) with curated JSON in `data/ipo_curated/`. Sample companies deleted by migration and kept only as a test fixture. Buy % cached. ML tooling is admin-only. |
+| P8 | ✅ | 165 backend tests and 20 frontend page tests. CI in `.github/workflows/ci.yml`. `render.yaml` at the repo root runs migrations in the start command (pre-deploy is paid-only). README rewritten. |
+
+**Open items**
+- **NSE holidays for 2027** aren't in `data/nse_calendar.json` yet. Until they're added from the NSE circular, 2027 falls back to weekends-only and Admin shows "calendar verified: off".
+- **Special sessions:** confirm the Muhurat session timings each year.
+- **ORB scan:** it still requires gap-free bars and marks charts with gaps as `partial`. It could use the time machine's gap tolerance.
+- **Legacy code:** `services/` and `scripts/` still fail ruff, so CI lints only `app/` and `tests/`.
+
 ---
 
 ## Phase 0 — Stabilize and secure (≈ 1–2 days)

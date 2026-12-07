@@ -12,8 +12,8 @@ services:
     plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt
-    preDeployCommand: python -m app.db.migrate
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers
+    # Pre-deploy commands are paid-only on Render, so migrations run at start (idempotent).
+    startCommand: python -m app.db.migrate && uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers
     healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION
