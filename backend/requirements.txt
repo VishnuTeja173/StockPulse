@@ -1,16 +1,24 @@
+# Runtime dependencies (pinned). Dev/test tools live in requirements-dev.txt.
 fastapi==0.115.0
-uvicorn==0.30.0
-yfinance>=0.2.40
-curl_cffi
-pandas
-numpy
-python-dotenv==1.0.1
-requests==2.32.3
-feedparser==6.0.11
+uvicorn[standard]==0.30.0
 pydantic==2.10.0
-sqlalchemy
-passlib[bcrypt]
-pyjwt
-python-multipart
-pyyaml
-pytest
+pydantic-settings==2.7.1
+python-dotenv==1.0.1
+python-multipart==0.0.27
+SQLAlchemy==2.0.49
+alembic==1.14.1
+psycopg2-binary==2.9.10; platform_system != "Windows"   # Postgres in production (local dev uses SQLite)
+APScheduler==3.11.0
+cachetools==5.5.2
+bcrypt==5.0.0
+PyJWT==2.12.1
+requests==2.32.3
+httpx==0.28.1
+feedparser==6.0.11
+yfinance==1.3.0
+curl_cffi==0.15.0              # yfinance on cloud hosts
+pandas==3.0.2
+numpy==2.4.4
+PyYAML==6.0.3
+tzdata==2026.2                 # IANA zones (Asia/Kolkata) on slim images / Windows
+pywebpush==2.0.3               # optional Web Push; app runs without VAPID keys

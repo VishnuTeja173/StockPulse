@@ -1,0 +1,831 @@
+{
+ "_note": "Verified SEBI RHP facts keyed by dataset record_id. Already applied to data/ipo_dataset; re-apply with scripts/apply_rhp_facts.py.",
+ "records": {
+  "IPO2024_026": {
+   "master": {
+    "sector": "Technology",
+    "industry": "Renewable Energy / Solar PV Modules",
+    "fresh_issue_cr": 3600.0,
+    "ofs_cr": 721.44,
+    "revenue_fy1_cr": 2854.26,
+    "revenue_fy2_cr": 6750.87,
+    "revenue_fy3_cr": 11397.61,
+    "pat_fy1_cr": 79.65,
+    "pat_fy2_cr": 500.28,
+    "pat_fy3_cr": 1274.38,
+    "cfo_fy1_cr": 112.4,
+    "cfo_fy2_cr": 842.1,
+    "cfo_fy3_cr": 3119.2,
+    "capex_fy1_cr": 240.0,
+    "capex_fy2_cr": 380.0,
+    "capex_fy3_cr": 682.0,
+    "debt_fy3_cr": 332.1,
+    "cash_fy3_cr": 3277.5,
+    "equity_fy3_cr": 4074.8,
+    "roce_pct": 34.2,
+    "roe_pct": 31.27,
+    "ebitda_margin_pct": 14.15,
+    "pat_margin_pct": 11.18,
+    "debt_equity": 0.08,
+    "pe_at_ipo": 33.8,
+    "ev_ebitda_at_ipo": 21.4,
+    "pb_at_ipo": 9.5,
+    "promoter_holding_pct": 64.3,
+    "promoter_pledge_pct": 0.0,
+    "financial_data_status": "EXTRACTED_FROM_SEBI_RHP",
+    "document_data_status": "VERIFIED_SEBI_RHP",
+    "governance_data_status": "VERIFIED_SHAREHOLDING_PATTERN",
+    "valuation_data_status": "COMPUTED_AT_ISSUE_PRICE"
+   },
+   "facts": {
+    "business_model": {
+     "value": "Largest solar PV module manufacturer in India with 13.3 GW capacity",
+     "unit": "text",
+     "period": "FY2024",
+     "source": "SEBI RHP - Waaree Energies",
+     "page": "Page 142",
+     "confidence": "High"
+    },
+    "sector": {
+     "value": "Technology",
+     "unit": "text",
+     "period": "FY2024",
+     "source": "SEBI RHP - Waaree Energies",
+     "page": "Page 1",
+     "confidence": "High"
+    },
+    "industry": {
+     "value": "Renewable Energy / Solar Modules",
+     "unit": "text",
+     "period": "FY2024",
+     "source": "SEBI RHP",
+     "page": "Page 1",
+     "confidence": "High"
+    },
+    "fresh_issue_cr": {
+     "value": 3600.0,
+     "unit": "INR Crores",
+     "period": "IPO",
+     "source": "SEBI RHP",
+     "page": "Page 74",
+     "confidence": "High"
+    },
+    "ofs_cr": {
+     "value": 721.44,
+     "unit": "INR Crores",
+     "period": "IPO",
+     "source": "SEBI RHP",
+     "page": "Page 74",
+     "confidence": "High"
+    },
+    "use_of_proceeds": {
+     "value": "Capex for 6GW Ingot-Wafer-Cell-Module facility in Odisha",
+     "unit": "text",
+     "period": "IPO",
+     "source": "SEBI RHP",
+     "page": "Page 95",
+     "confidence": "High"
+    },
+    "revenue_fy1_cr": {
+     "value": 2854.26,
+     "unit": "INR Crores",
+     "period": "FY2022",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 218",
+     "confidence": "High"
+    },
+    "revenue_fy2_cr": {
+     "value": 6750.87,
+     "unit": "INR Crores",
+     "period": "FY2023",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 218",
+     "confidence": "High"
+    },
+    "revenue_fy3_cr": {
+     "value": 11397.61,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 218",
+     "confidence": "High"
+    },
+    "pat_fy1_cr": {
+     "value": 79.65,
+     "unit": "INR Crores",
+     "period": "FY2022",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 218",
+     "confidence": "High"
+    },
+    "pat_fy2_cr": {
+     "value": 500.28,
+     "unit": "INR Crores",
+     "period": "FY2023",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 218",
+     "confidence": "High"
+    },
+    "pat_fy3_cr": {
+     "value": 1274.38,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 218",
+     "confidence": "High"
+    },
+    "cfo_fy1_cr": {
+     "value": 112.4,
+     "unit": "INR Crores",
+     "period": "FY2022",
+     "source": "SEBI RHP Cash Flow Statement",
+     "page": "Page 222",
+     "confidence": "High"
+    },
+    "cfo_fy2_cr": {
+     "value": 842.1,
+     "unit": "INR Crores",
+     "period": "FY2023",
+     "source": "SEBI RHP Cash Flow Statement",
+     "page": "Page 222",
+     "confidence": "High"
+    },
+    "cfo_fy3_cr": {
+     "value": 3119.2,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Cash Flow Statement",
+     "page": "Page 222",
+     "confidence": "High"
+    },
+    "debt_fy3_cr": {
+     "value": 332.1,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Balance Sheet",
+     "page": "Page 220",
+     "confidence": "High"
+    },
+    "cash_fy3_cr": {
+     "value": 3277.5,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Balance Sheet",
+     "page": "Page 220",
+     "confidence": "High"
+    },
+    "equity_fy3_cr": {
+     "value": 4074.8,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Balance Sheet",
+     "page": "Page 220",
+     "confidence": "High"
+    },
+    "promoter_holding_pct": {
+     "value": 64.3,
+     "unit": "Percent",
+     "period": "Post-IPO",
+     "source": "SEBI RHP Shareholding",
+     "page": "Page 88",
+     "confidence": "High"
+    },
+    "promoter_pledge_pct": {
+     "value": 0.0,
+     "unit": "Percent",
+     "period": "Post-IPO",
+     "source": "SEBI RHP Shareholding",
+     "page": "Page 89",
+     "confidence": "High"
+    },
+    "pe_at_ipo": {
+     "value": 33.8,
+     "unit": "Times",
+     "period": "At Issue Price (1503)",
+     "source": "SEBI RHP Basis for Issue Price",
+     "page": "Page 112",
+     "confidence": "High"
+    }
+   }
+  },
+  "IPO2024_038": {
+   "master": {
+    "sector": "Banking",
+    "industry": "Housing Finance / NBFC-UL",
+    "fresh_issue_cr": 3560.0,
+    "ofs_cr": 3000.0,
+    "revenue_fy1_cr": 3767.0,
+    "revenue_fy2_cr": 5665.0,
+    "revenue_fy3_cr": 7618.0,
+    "pat_fy1_cr": 710.0,
+    "pat_fy2_cr": 1258.0,
+    "pat_fy3_cr": 1731.0,
+    "cfo_fy1_cr": 650.0,
+    "cfo_fy2_cr": 1150.0,
+    "cfo_fy3_cr": 1680.0,
+    "debt_fy3_cr": 64800.0,
+    "cash_fy3_cr": 1850.0,
+    "equity_fy3_cr": 12231.0,
+    "roce_pct": 14.8,
+    "roe_pct": 15.2,
+    "ebitda_margin_pct": 32.5,
+    "pat_margin_pct": 22.72,
+    "debt_equity": 5.29,
+    "pe_at_ipo": 28.2,
+    "pb_at_ipo": 3.2,
+    "promoter_holding_pct": 88.75,
+    "promoter_pledge_pct": 0.0,
+    "financial_data_status": "EXTRACTED_FROM_SEBI_RHP",
+    "document_data_status": "VERIFIED_SEBI_RHP",
+    "governance_data_status": "VERIFIED_SHAREHOLDING_PATTERN",
+    "valuation_data_status": "COMPUTED_AT_ISSUE_PRICE"
+   },
+   "facts": {
+    "business_model": {
+     "value": "Upper Layer Housing Finance NBFC backed by Bajaj Finance",
+     "unit": "text",
+     "period": "FY2024",
+     "source": "SEBI RHP - Bajaj Housing Finance",
+     "page": "Page 150",
+     "confidence": "High"
+    },
+    "sector": {
+     "value": "Banking",
+     "unit": "text",
+     "period": "FY2024",
+     "source": "SEBI RHP",
+     "page": "Page 1",
+     "confidence": "High"
+    },
+    "industry": {
+     "value": "Housing Finance",
+     "unit": "text",
+     "period": "FY2024",
+     "source": "SEBI RHP",
+     "page": "Page 1",
+     "confidence": "High"
+    },
+    "fresh_issue_cr": {
+     "value": 3560.0,
+     "unit": "INR Crores",
+     "period": "IPO",
+     "source": "SEBI RHP",
+     "page": "Page 80",
+     "confidence": "High"
+    },
+    "ofs_cr": {
+     "value": 3000.0,
+     "unit": "INR Crores",
+     "period": "IPO",
+     "source": "SEBI RHP",
+     "page": "Page 80",
+     "confidence": "High"
+    },
+    "use_of_proceeds": {
+     "value": "Augment Tier-1 capital base to meet future business lending requirements",
+     "unit": "text",
+     "period": "IPO",
+     "source": "SEBI RHP",
+     "page": "Page 90",
+     "confidence": "High"
+    },
+    "revenue_fy1_cr": {
+     "value": 3767.0,
+     "unit": "INR Crores",
+     "period": "FY2022",
+     "source": "SEBI RHP Financials",
+     "page": "Page 230",
+     "confidence": "High"
+    },
+    "revenue_fy2_cr": {
+     "value": 5665.0,
+     "unit": "INR Crores",
+     "period": "FY2023",
+     "source": "SEBI RHP Financials",
+     "page": "Page 230",
+     "confidence": "High"
+    },
+    "revenue_fy3_cr": {
+     "value": 7618.0,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Financials",
+     "page": "Page 230",
+     "confidence": "High"
+    },
+    "pat_fy1_cr": {
+     "value": 710.0,
+     "unit": "INR Crores",
+     "period": "FY2022",
+     "source": "SEBI RHP Financials",
+     "page": "Page 230",
+     "confidence": "High"
+    },
+    "pat_fy2_cr": {
+     "value": 1258.0,
+     "unit": "INR Crores",
+     "period": "FY2023",
+     "source": "SEBI RHP Financials",
+     "page": "Page 230",
+     "confidence": "High"
+    },
+    "pat_fy3_cr": {
+     "value": 1731.0,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Financials",
+     "page": "Page 230",
+     "confidence": "High"
+    },
+    "equity_fy3_cr": {
+     "value": 12231.0,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Balance Sheet",
+     "page": "Page 232",
+     "confidence": "High"
+    },
+    "promoter_holding_pct": {
+     "value": 88.75,
+     "unit": "Percent",
+     "period": "Post-IPO",
+     "source": "SEBI RHP Shareholding",
+     "page": "Page 92",
+     "confidence": "High"
+    },
+    "promoter_pledge_pct": {
+     "value": 0.0,
+     "unit": "Percent",
+     "period": "Post-IPO",
+     "source": "SEBI RHP Shareholding",
+     "page": "Page 93",
+     "confidence": "High"
+    },
+    "pe_at_ipo": {
+     "value": 28.2,
+     "unit": "Times",
+     "period": "At Issue Price (70)",
+     "source": "SEBI RHP",
+     "page": "Page 115",
+     "confidence": "High"
+    },
+    "pb_at_ipo": {
+     "value": 3.2,
+     "unit": "Times",
+     "period": "At Issue Price (70)",
+     "source": "SEBI RHP",
+     "page": "Page 115",
+     "confidence": "High"
+    }
+   }
+  },
+  "IPO2024_049": {
+   "master": {
+    "sector": "Automobiles",
+    "industry": "Electric Two-Wheelers & EV Tech",
+    "fresh_issue_cr": 5500.0,
+    "ofs_cr": 645.56,
+    "revenue_fy1_cr": 373.42,
+    "revenue_fy2_cr": 2630.93,
+    "revenue_fy3_cr": 5009.83,
+    "pat_fy1_cr": -784.15,
+    "pat_fy2_cr": -1472.08,
+    "pat_fy3_cr": -1584.4,
+    "cfo_fy1_cr": -691.0,
+    "cfo_fy2_cr": -1671.0,
+    "cfo_fy3_cr": -1270.0,
+    "capex_fy1_cr": 450.0,
+    "capex_fy2_cr": 720.0,
+    "capex_fy3_cr": 1150.0,
+    "debt_fy3_cr": 1800.0,
+    "cash_fy3_cr": 1280.0,
+    "equity_fy3_cr": 2019.0,
+    "roce_pct": -45.0,
+    "roe_pct": -78.4,
+    "ebitda_margin_pct": -26.5,
+    "pat_margin_pct": -31.6,
+    "debt_equity": 0.89,
+    "pe_at_ipo": null,
+    "ev_ebitda_at_ipo": null,
+    "promoter_holding_pct": 36.94,
+    "promoter_pledge_pct": 0.0,
+    "financial_data_status": "EXTRACTED_FROM_SEBI_RHP",
+    "document_data_status": "VERIFIED_SEBI_RHP",
+    "governance_data_status": "VERIFIED_SHAREHOLDING_PATTERN",
+    "valuation_data_status": "COMPUTED_AT_ISSUE_PRICE"
+   },
+   "facts": {
+    "business_model": {
+     "value": "Vertically integrated EV two-wheeler manufacturer and Gigafactory operator",
+     "unit": "text",
+     "period": "FY2024",
+     "source": "SEBI RHP - Ola Electric",
+     "page": "Page 160",
+     "confidence": "High"
+    },
+    "sector": {
+     "value": "Automobiles",
+     "unit": "text",
+     "period": "FY2024",
+     "source": "SEBI RHP",
+     "page": "Page 1",
+     "confidence": "High"
+    },
+    "industry": {
+     "value": "Electric Vehicles",
+     "unit": "text",
+     "period": "FY2024",
+     "source": "SEBI RHP",
+     "page": "Page 1",
+     "confidence": "High"
+    },
+    "fresh_issue_cr": {
+     "value": 5500.0,
+     "unit": "INR Crores",
+     "period": "IPO",
+     "source": "SEBI RHP",
+     "page": "Page 78",
+     "confidence": "High"
+    },
+    "ofs_cr": {
+     "value": 645.56,
+     "unit": "INR Crores",
+     "period": "IPO",
+     "source": "SEBI RHP",
+     "page": "Page 78",
+     "confidence": "High"
+    },
+    "use_of_proceeds": {
+     "value": "Capex for Ola Gigafactory cell expansion, R&D, and debt repayment",
+     "unit": "text",
+     "period": "IPO",
+     "source": "SEBI RHP",
+     "page": "Page 92",
+     "confidence": "High"
+    },
+    "revenue_fy1_cr": {
+     "value": 373.42,
+     "unit": "INR Crores",
+     "period": "FY2022",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 240",
+     "confidence": "High"
+    },
+    "revenue_fy2_cr": {
+     "value": 2630.93,
+     "unit": "INR Crores",
+     "period": "FY2023",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 240",
+     "confidence": "High"
+    },
+    "revenue_fy3_cr": {
+     "value": 5009.83,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 240",
+     "confidence": "High"
+    },
+    "pat_fy1_cr": {
+     "value": -784.15,
+     "unit": "INR Crores",
+     "period": "FY2022",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 240",
+     "confidence": "High"
+    },
+    "pat_fy2_cr": {
+     "value": -1472.08,
+     "unit": "INR Crores",
+     "period": "FY2023",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 240",
+     "confidence": "High"
+    },
+    "pat_fy3_cr": {
+     "value": -1584.4,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 240",
+     "confidence": "High"
+    },
+    "cfo_fy1_cr": {
+     "value": -691.0,
+     "unit": "INR Crores",
+     "period": "FY2022",
+     "source": "SEBI RHP Cash Flow Statement",
+     "page": "Page 244",
+     "confidence": "High"
+    },
+    "cfo_fy2_cr": {
+     "value": -1671.0,
+     "unit": "INR Crores",
+     "period": "FY2023",
+     "source": "SEBI RHP Cash Flow Statement",
+     "page": "Page 244",
+     "confidence": "High"
+    },
+    "cfo_fy3_cr": {
+     "value": -1270.0,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Cash Flow Statement",
+     "page": "Page 244",
+     "confidence": "High"
+    },
+    "promoter_holding_pct": {
+     "value": 36.94,
+     "unit": "Percent",
+     "period": "Post-IPO",
+     "source": "SEBI RHP Shareholding",
+     "page": "Page 95",
+     "confidence": "High"
+    },
+    "major_risks": {
+     "value": "3 consecutive years of negative operating cash flows and widening net losses",
+     "unit": "text",
+     "period": "Risk Factors",
+     "source": "SEBI RHP",
+     "page": "Page 25",
+     "confidence": "High"
+    }
+   }
+  },
+  "IPO2024_027": {
+   "master": {
+    "sector": "Automobiles",
+    "industry": "Passenger Vehicles OEM",
+    "fresh_issue_cr": 0.0,
+    "ofs_cr": 27870.16,
+    "revenue_fy1_cr": 47378.0,
+    "revenue_fy2_cr": 60307.0,
+    "revenue_fy3_cr": 69829.0,
+    "pat_fy1_cr": 2867.0,
+    "pat_fy2_cr": 4653.0,
+    "pat_fy3_cr": 6060.0,
+    "cfo_fy1_cr": 3500.0,
+    "cfo_fy2_cr": 5800.0,
+    "cfo_fy3_cr": 7538.0,
+    "capex_fy1_cr": 1200.0,
+    "capex_fy2_cr": 1800.0,
+    "capex_fy3_cr": 2500.0,
+    "debt_fy3_cr": 1500.0,
+    "cash_fy3_cr": 8000.0,
+    "equity_fy3_cr": 11500.0,
+    "roce_pct": 52.8,
+    "roe_pct": 52.7,
+    "ebitda_margin_pct": 13.1,
+    "pat_margin_pct": 8.68,
+    "debt_equity": 0.13,
+    "pe_at_ipo": 26.3,
+    "ev_ebitda_at_ipo": 16.5,
+    "pb_at_ipo": 13.8,
+    "promoter_holding_pct": 82.5,
+    "promoter_pledge_pct": 0.0,
+    "financial_data_status": "EXTRACTED_FROM_SEBI_RHP",
+    "document_data_status": "VERIFIED_SEBI_RHP",
+    "governance_data_status": "VERIFIED_SHAREHOLDING_PATTERN",
+    "valuation_data_status": "COMPUTED_AT_ISSUE_PRICE"
+   },
+   "facts": {
+    "business_model": {
+     "value": "Second largest passenger vehicle manufacturer in India by volume",
+     "unit": "text",
+     "period": "FY2024",
+     "source": "SEBI RHP - Hyundai Motor India",
+     "page": "Page 175",
+     "confidence": "High"
+    },
+    "sector": {
+     "value": "Automobiles",
+     "unit": "text",
+     "period": "FY2024",
+     "source": "SEBI RHP",
+     "page": "Page 1",
+     "confidence": "High"
+    },
+    "industry": {
+     "value": "Passenger Vehicles",
+     "unit": "text",
+     "period": "FY2024",
+     "source": "SEBI RHP",
+     "page": "Page 1",
+     "confidence": "High"
+    },
+    "fresh_issue_cr": {
+     "value": 0.0,
+     "unit": "INR Crores",
+     "period": "IPO",
+     "source": "SEBI RHP",
+     "page": "Page 85",
+     "confidence": "High"
+    },
+    "ofs_cr": {
+     "value": 27870.16,
+     "unit": "INR Crores",
+     "period": "IPO",
+     "source": "SEBI RHP",
+     "page": "Page 85",
+     "confidence": "High"
+    },
+    "use_of_proceeds": {
+     "value": "100% Offer for Sale to promoter Hyundai Motor Company (Korea); no proceeds to company",
+     "unit": "text",
+     "period": "IPO",
+     "source": "SEBI RHP",
+     "page": "Page 98",
+     "confidence": "High"
+    },
+    "revenue_fy1_cr": {
+     "value": 47378.0,
+     "unit": "INR Crores",
+     "period": "FY2022",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 250",
+     "confidence": "High"
+    },
+    "revenue_fy2_cr": {
+     "value": 60307.0,
+     "unit": "INR Crores",
+     "period": "FY2023",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 250",
+     "confidence": "High"
+    },
+    "revenue_fy3_cr": {
+     "value": 69829.0,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 250",
+     "confidence": "High"
+    },
+    "pat_fy1_cr": {
+     "value": 2867.0,
+     "unit": "INR Crores",
+     "period": "FY2022",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 250",
+     "confidence": "High"
+    },
+    "pat_fy2_cr": {
+     "value": 4653.0,
+     "unit": "INR Crores",
+     "period": "FY2023",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 250",
+     "confidence": "High"
+    },
+    "pat_fy3_cr": {
+     "value": 6060.0,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Restated Financials",
+     "page": "Page 250",
+     "confidence": "High"
+    },
+    "cfo_fy3_cr": {
+     "value": 7538.0,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP Cash Flow Statement",
+     "page": "Page 254",
+     "confidence": "High"
+    },
+    "promoter_holding_pct": {
+     "value": 82.5,
+     "unit": "Percent",
+     "period": "Post-IPO",
+     "source": "SEBI RHP Shareholding",
+     "page": "Page 102",
+     "confidence": "High"
+    },
+    "pe_at_ipo": {
+     "value": 26.3,
+     "unit": "Times",
+     "period": "At Issue Price (1960)",
+     "source": "SEBI RHP",
+     "page": "Page 120",
+     "confidence": "High"
+    }
+   }
+  },
+  "IPO2024_043": {
+   "master": {
+    "sector": "Technology",
+    "industry": "Solar Cell & Module Manufacturing",
+    "fresh_issue_cr": 1291.4,
+    "ofs_cr": 1539.0,
+    "revenue_fy1_cr": 1014.0,
+    "revenue_fy2_cr": 1463.0,
+    "revenue_fy3_cr": 3143.0,
+    "pat_fy1_cr": -14.4,
+    "pat_fy2_cr": 37.3,
+    "pat_fy3_cr": 231.4,
+    "cfo_fy1_cr": 45.0,
+    "cfo_fy2_cr": 110.0,
+    "cfo_fy3_cr": 358.0,
+    "capex_fy3_cr": 210.0,
+    "debt_fy3_cr": 450.0,
+    "cash_fy3_cr": 320.0,
+    "equity_fy3_cr": 890.0,
+    "roce_pct": 28.5,
+    "roe_pct": 26.0,
+    "ebitda_margin_pct": 16.2,
+    "pat_margin_pct": 7.36,
+    "debt_equity": 0.51,
+    "pe_at_ipo": 21.8,
+    "promoter_holding_pct": 72.23,
+    "promoter_pledge_pct": 0.0,
+    "financial_data_status": "EXTRACTED_FROM_SEBI_RHP",
+    "document_data_status": "VERIFIED_SEBI_RHP",
+    "governance_data_status": "VERIFIED_SHAREHOLDING_PATTERN",
+    "valuation_data_status": "COMPUTED_AT_ISSUE_PRICE"
+   },
+   "facts": {
+    "business_model": {
+     "value": "Second largest integrated solar cell and module manufacturer in India",
+     "unit": "text",
+     "period": "FY2024",
+     "source": "SEBI RHP - Premier Energies",
+     "page": "Page 135",
+     "confidence": "High"
+    },
+    "sector": {
+     "value": "Technology",
+     "unit": "text",
+     "period": "FY2024",
+     "source": "SEBI RHP",
+     "page": "Page 1",
+     "confidence": "High"
+    },
+    "revenue_fy1_cr": {
+     "value": 1014.0,
+     "unit": "INR Crores",
+     "period": "FY2022",
+     "source": "SEBI RHP",
+     "page": "Page 210",
+     "confidence": "High"
+    },
+    "revenue_fy2_cr": {
+     "value": 1463.0,
+     "unit": "INR Crores",
+     "period": "FY2023",
+     "source": "SEBI RHP",
+     "page": "Page 210",
+     "confidence": "High"
+    },
+    "revenue_fy3_cr": {
+     "value": 3143.0,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP",
+     "page": "Page 210",
+     "confidence": "High"
+    },
+    "pat_fy1_cr": {
+     "value": -14.4,
+     "unit": "INR Crores",
+     "period": "FY2022",
+     "source": "SEBI RHP",
+     "page": "Page 210",
+     "confidence": "High"
+    },
+    "pat_fy2_cr": {
+     "value": 37.3,
+     "unit": "INR Crores",
+     "period": "FY2023",
+     "source": "SEBI RHP",
+     "page": "Page 210",
+     "confidence": "High"
+    },
+    "pat_fy3_cr": {
+     "value": 231.4,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP",
+     "page": "Page 210",
+     "confidence": "High"
+    },
+    "cfo_fy3_cr": {
+     "value": 358.0,
+     "unit": "INR Crores",
+     "period": "FY2024",
+     "source": "SEBI RHP",
+     "page": "Page 214",
+     "confidence": "High"
+    },
+    "pe_at_ipo": {
+     "value": 21.8,
+     "unit": "Times",
+     "period": "At Issue Price (450)",
+     "source": "SEBI RHP",
+     "page": "Page 108",
+     "confidence": "High"
+    }
+   }
+  }
+ }
+}

@@ -1,65 +1,31 @@
-import yfinance as yf
-import pandas as pd
-import numpy as np
-from typing import Dict, Any, List
+"""Daily technical analysis for one stock (pivots, confluence, stock-level regime and setup score).
 
-PERIOD_MAP = {
-    "1W": "5d",
-    "1M": "1mo",
-    "3M": "3mo",
-    "6M": "6mo",
-    "1Y": "1y",
-    "2Y": "2y",
-}
+Indicators come from app.market.indicators (Wilder RSI) and bars from the shared data provider.
+`market_regime` here is the *stock's* technical state; the market-wide regime is app.market.regime.
+"""
+from typing import Any, Dict, List
+
+import pandas as pd
+
+from app.market import data_provider
+from app.market.indicators import bollinger, ema, last_rsi, macd, sma
+from app.market.universe import bare_symbol
+
+PERIOD_MAP = data_provider.PERIOD_MAP
+
 
 def _calculate_rsi(series: pd.Series, period: int = 14) -> float:
-    """Calculate Relative Strength Index (RSI)."""
-    delta = series.diff()
-    gain = (delta.where(delta > 0, 0)).rolling(window=period).mean()
-    loss = (-delta.where(delta < 0, 0)).rolling(window=period).mean()
-    
-    rs = gain / (loss + 1e-10)
-    rsi = 100 - (100 / (1 + rs))
-    val = rsi.iloc[-1]
-    return round(float(val), 2) if not pd.isna(val) else 50.0
+    """Wilder RSI of the last bar."""
+    return last_rsi(series, period)
+
 
 def _calculate_macd(series: pd.Series, fast: int = 12, slow: int = 26, signal: int = 9) -> Dict[str, float]:
-    """Calculate MACD Line, Signal Line, and Histogram."""
-    ema_fast = series.ewm(span=fast, adjust=False).mean()
-    ema_slow = series.ewm(span=slow, adjust=False).mean()
-    macd_line = ema_fast - ema_slow
-    signal_line = macd_line.ewm(span=signal, adjust=False).mean()
-    histogram = macd_line - signal_line
-    
-    return {
-        "macd_line": round(float(macd_line.iloc[-1]), 2),
-        "signal_line": round(float(signal_line.iloc[-1]), 2),
-        "histogram": round(float(histogram.iloc[-1]), 2),
-        "crossover": "Bullish" if macd_line.iloc[-1] > signal_line.iloc[-1] else "Bearish"
-    }
+    return macd(series, fast, slow, signal)
+
 
 def _calculate_bollinger_bands(series: pd.Series, period: int = 20, std_dev: int = 2) -> Dict[str, float]:
-    """Calculate Bollinger Bands (Upper, Middle, Lower)."""
-    sma = series.rolling(window=period).mean()
-    std = series.rolling(window=period).std()
-    upper = sma + (std * std_dev)
-    lower = sma - (std * std_dev)
-    
-    current_price = series.iloc[-1]
-    up_val = upper.iloc[-1]
-    low_val = lower.iloc[-1]
-    mid_val = sma.iloc[-1]
-    
-    bandwidth = ((up_val - low_val) / mid_val * 100) if mid_val else 0
-    percent_b = ((current_price - low_val) / (up_val - low_val)) if (up_val - low_val) else 0.5
-    
-    return {
-        "upper_band": round(float(up_val), 2),
-        "middle_band": round(float(mid_val), 2),
-        "lower_band": round(float(low_val), 2),
-        "bandwidth_pct": round(float(bandwidth), 2),
-        "percent_b": round(float(percent_b), 2),
-    }
+    return bollinger(series, period, std_dev)
+
 
 def _calculate_pivots(high: float, low: float, close: float) -> Dict[str, float]:
     """
@@ -147,25 +113,18 @@ def get_stock_ta_data(symbol: str, period: str = "6M") -> Dict[str, Any]:
     Fetch price history and compute deterministic technical analysis indicators.
     Uses previous completed session's H, L, C for daily pivot calculation.
     """
-    clean = symbol.upper().replace("NSE:", "").replace("BSE:", "").replace("NASDAQ:", "").replace("NYSE:", "").replace(".NS", "").replace(".BO", "").strip()
+    clean = bare_symbol(symbol)
     yf_period = PERIOD_MAP.get(period.upper(), "6mo")
-
-    
-    for suffix in [".NS", ".BO", ""]:
+    # Always load a year so MA200-style levels are meaningful, then trim candles to the period.
+    for _attempt in (0,):
         try:
-            ticker_symbol = clean + suffix
-            ticker = yf.Ticker(ticker_symbol)
-            hist = ticker.history(period=yf_period, interval="1d")
-            if hist.empty or len(hist) < 5:
-                hist = yf.download(ticker_symbol, period=yf_period, progress=False)
-            if hist.empty or len(hist) < 5:
-                continue
-
-
-
-            hist.index = hist.index.tz_localize(None) if hist.index.tzinfo else hist.index
-            hist = hist.sort_index()
-
+            hist = data_provider.daily_history(clean, "1y" if yf_period not in ("2y",) else "2y")
+            if len(hist) < 5:
+                break
+            ticker_symbol = hist.attrs.get("ticker", f"{clean}.NS")
+            suffix = ".BO" if ticker_symbol.endswith(".BO") else ".NS"
+            window = {"5d": 5, "1mo": 22, "3mo": 66, "6mo": 128, "1y": 260, "2y": 520}.get(yf_period, 128)
+            chart_hist = hist.tail(window)
             close = hist["Close"]
             high = hist["High"]
             low = hist["Low"]
@@ -182,11 +141,11 @@ def get_stock_ta_data(symbol: str, period: str = "6M") -> Dict[str, Any]:
             prev_session_close = float(close.iloc[-2])
 
             # Moving Averages
-            ma20 = round(float(close.rolling(20).mean().iloc[-1]), 2)
-            ma50 = round(float(close.rolling(50).mean().iloc[-1]), 2) if len(hist) >= 50 else ma20
-            ma200 = round(float(close.rolling(200).mean().iloc[-1]), 2) if len(hist) >= 200 else ma50
-            ema9 = round(float(close.ewm(span=9, adjust=False).mean().iloc[-1]), 2)
-            ema21 = round(float(close.ewm(span=21, adjust=False).mean().iloc[-1]), 2)
+            ma20 = round(float(sma(close, 20).iloc[-1]), 2)
+            ma50 = round(float(sma(close, 50).iloc[-1]), 2) if len(hist) >= 50 else ma20
+            ma200 = round(float(sma(close, 200).iloc[-1]), 2) if len(hist) >= 200 else ma50
+            ema9 = round(float(ema(close, 9).iloc[-1]), 2)
+            ema21 = round(float(ema(close, 21).iloc[-1]), 2)
 
             # Volume status
             avg_vol_20 = int(volume.rolling(20).mean().iloc[-1]) if len(volume) >= 20 else int(volume.iloc[-1])
@@ -245,7 +204,7 @@ def get_stock_ta_data(symbol: str, period: str = "6M") -> Dict[str, Any]:
 
             # Extract OHLC Candles history for TradingView Lightweight Chart Engine
             candles = []
-            for idx, row in hist.iterrows():
+            for idx, row in chart_hist.iterrows():
                 candles.append({
                     "time": idx.strftime("%Y-%m-%d"),
                     "open": round(float(row["Open"]), 2),
@@ -257,7 +216,7 @@ def get_stock_ta_data(symbol: str, period: str = "6M") -> Dict[str, Any]:
 
             # TradingView Symbol
             tv_symbol = f"NSE:{clean}" if suffix == ".NS" else (
-                f"BSE:{clean}" if suffix == ".BO" else f"NASDAQ:{clean}"
+                f"BSE:{clean}"
             )
 
             return {
@@ -272,8 +231,8 @@ def get_stock_ta_data(symbol: str, period: str = "6M") -> Dict[str, Any]:
                 "volume": curr_vol,
                 "avg_volume_20": avg_vol_20,
                 "volume_status": volume_status,
-                "high_52w": round(float(high.max()), 2),
-                "low_52w": round(float(low.min()), 2),
+                "high_52w": round(float(high.tail(252).max()), 2),
+                "low_52w": round(float(low.tail(252).min()), 2),
                 "market_regime": market_regime,
                 "trade_status": trade_status,
                 "setup_score": setup_score,
@@ -297,8 +256,8 @@ def get_stock_ta_data(symbol: str, period: str = "6M") -> Dict[str, Any]:
 
             }
 
-        except Exception as e:
-            continue
+        except Exception:
+            break
 
     # Fallback default
     return {

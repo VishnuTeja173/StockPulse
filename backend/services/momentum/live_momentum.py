@@ -10,7 +10,6 @@ import logging
 from datetime import date
 from typing import Any, Dict, List, Optional
 
-import yfinance as yf
 from sqlalchemy.orm import Session, joinedload
 
 from models_ipo import IpoCompany, IncomeStatement, Shareholding
@@ -28,40 +27,9 @@ logger = logging.getLogger(__name__)
 
 
 def get_current_market_regime() -> Dict[str, Any]:
-    """
-    Fetch current NIFTY 50 & India VIX regime via yfinance.
-    Falls back cleanly to NEUTRAL if offline or unavailable.
-    """
-    today_str = date.today().isoformat()
-    try:
-        nifty_hist = yf.Ticker("^NSEI").history(period="3mo", interval="1d")
-        vix_hist = yf.Ticker("^INDIAVIX").history(period="5d", interval="1d")
-
-        if not nifty_hist.empty and len(nifty_hist) >= 22:
-            closes = nifty_hist["Close"]
-            curr = float(closes.iloc[-1])
-            ret_1d = ((curr / float(closes.iloc[-2])) - 1.0) * 100.0 if len(closes) >= 2 else 0.0
-            ret_5d = ((curr / float(closes.iloc[-6])) - 1.0) * 100.0 if len(closes) >= 6 else 0.0
-            ret_20d = ((curr / float(closes.iloc[-21])) - 1.0) * 100.0 if len(closes) >= 21 else 0.0
-            ret_60d = ((curr / float(closes.iloc[0])) - 1.0) * 100.0
-            high_3m = float(closes.max())
-            dd_pct = ((curr - high_3m) / high_3m) * 100.0 if high_3m > 0 else 0.0
-            vix_val = float(vix_hist["Close"].iloc[-1]) if not vix_hist.empty else 14.5
-
-            regime = compute_market_regime(
-                decision_date=today_str,
-                nifty_1d=round(ret_1d, 2),
-                nifty_5d=round(ret_5d, 2),
-                nifty_20d=round(ret_20d, 2),
-                nifty_60d=round(ret_60d, 2),
-                india_vix=round(vix_val, 2),
-                market_dd=round(dd_pct, 2),
-            )
-            return regime.to_dict()
-    except Exception as exc:
-        logger.debug(f"Live NIFTY/VIX regime fallback to NEUTRAL: {exc}")
-
-    return compute_market_regime(decision_date=today_str).to_dict()
+    """Live NIFTY 50 + India VIX regime from the shared market layer (cached, never raises)."""
+    from app.market.regime import current_market_regime
+    return current_market_regime()
 
 
 def _build_historical_analogue_pool() -> List[Dict[str, Any]]:

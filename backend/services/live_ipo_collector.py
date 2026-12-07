@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from models_ipo import IpoCompany, IpoDetail
 from services.listing_day_decision import evaluate_listing_day_decision
 from services.scoring_service import score_company_from_db
+from services.ipo_ingest.common import generate_ticker
 
 logger = logging.getLogger(__name__)
 
@@ -65,19 +66,8 @@ def normalize_company_name(name: Optional[str]) -> str:
 
 
 def generate_live_ticker(company_name: str, existing_tickers: set) -> str:
-    """Generate a clean unique ticker symbol for newly discovered IPOs."""
-    words = re.sub(r"[^A-Za-z0-9\s]", "", company_name.upper()).split()
-    stop_words = {"LIMITED", "LTD", "PRIVATE", "PVT", "INDIA", "THE", "AND", "OF"}
-    core_words = [w for w in words if w not in stop_words] or words
-    base = "".join(core_words)[:10] or "NEWIPO"
-    ticker = base
-    idx = 1
-    while ticker in existing_tickers:
-        suffix = str(idx)
-        ticker = f"{base[:10 - len(suffix)]}{suffix}"
-        idx += 1
-    existing_tickers.add(ticker)
-    return ticker
+    """Kept for compatibility; the single ticker rule lives in services.ipo_ingest.common."""
+    return generate_ticker(company_name, existing_tickers)
 
 
 def parse_indian_date(value: Any, default_year: Optional[int] = None) -> Optional[date]:
@@ -448,13 +438,13 @@ def sync_live_running_ipos(db: Session, timeout: int = 8) -> Dict[str, Any]:
         issue_price = rec.get("issue_price") or rec.get("price_band_high") or rec.get("price_band_low")
 
         if not company:
-            ticker = ticker_cand if (ticker_cand and ticker_cand not in existing_tickers) else generate_live_ticker(rec["company_name"], existing_tickers)
-            existing_tickers.add(ticker)
+            ticker = generate_ticker(rec["company_name"], existing_tickers, preferred=ticker_cand)
             company = IpoCompany(
                 company_name=rec["company_name"],
                 ticker=ticker,
                 exchange=rec.get("exchange") or "NSE/BSE",
                 segment=rec.get("segment") or "Mainboard",
+                source="live",
                 sector=rec.get("sector") or "Diversified",
                 industry=rec.get("industry") or "General",
                 business_description=f"Live synced Indian {rec.get('segment', 'Mainboard')} IPO ({', '.join(rec.get('sources', ['Live Feed']))}).",

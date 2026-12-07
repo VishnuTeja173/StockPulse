@@ -1,11 +1,46 @@
+# Render blueprint: API (free web service) + Postgres (free). Frontend deploys on Vercel.
+databases:
+  - name: stockpulse-db
+    plan: free
+    databaseName: stockpulse
+    user: stockpulse
+
 services:
   - type: web
     name: stockpulse-api
-    env: python
+    runtime: python
+    plan: free
+    rootDir: backend
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    preDeployCommand: python -m app.db.migrate
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers
+    healthCheckPath: /healthz
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: APP_ENV
+        value: production
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: stockpulse-db
+          property: connectionString
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false          # e.g. https://stockpulse.vercel.app
       - key: GEMINI_API_KEY
         sync: false
-      - key: PYTHON_VERSION
-        value: 3.12.0
+      - key: GEMINI_MODEL
+        value: gemini-flash-latest
+      - key: SCHEDULER_ENABLED
+        value: "true"
+      - key: BOOTSTRAP_IPO_DATA
+        value: "true"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false

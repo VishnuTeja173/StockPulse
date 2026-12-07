@@ -1,7 +1,9 @@
-import os
-import json
-import requests
+"""AI summaries (portfolio news digest and technical digest) with deterministic fallbacks."""
+import asyncio
 from typing import List
+
+from app.ai import gemini_client
+from app.core.cache import ai_cache
 
 def summarize_news_sync(
     symbol: str,
@@ -14,9 +16,7 @@ def summarize_news_sync(
     pnl = (current_price - buy_price) * quantity
     pnl_pct = ((current_price - buy_price) / buy_price * 100) if buy_price else 0
 
-    api_key = os.getenv("GEMINI_API_KEY")
-    
-    if not api_key or not news_items:
+    if not gemini_client.is_configured() or not news_items:
         sentiment = "positive" if pnl > 0 else "negative" if pnl < 0 else "neutral"
         action = "HOLD"
         if pnl_pct > 10: action = "CONSIDER BOOKING PROFIT"
@@ -45,34 +45,25 @@ NEWS:
 Respond ONLY with valid JSON (no markdown, no extra text):
 {{"summary":"2-3 sentence plain English explanation","sentiment":"positive/negative/neutral","action":"BUY/HOLD/SELL/WATCH CLOSELY","impact":"one line about their specific holding","key_point":"the single most important thing today","risk_level":"low/medium/high"}}"""
 
+    cache_key = ("news", symbol, round(current_price, 1), tuple(i["title"] for i in news_items[:5]))
+    cached = ai_cache.get(cache_key)
+    if cached is not None:
+        return cached
     try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={api_key}"
-        headers = {"Content-Type": "application/json"}
-        data = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.2}
-        }
-        
-        response = requests.post(url, headers=headers, json=data, timeout=15)
-        response.raise_for_status()
-        
-        result = response.json()
-        text = result["candidates"][0]["content"]["parts"][0]["text"].strip()
-        text = text.replace("```json", "").replace("```", "").strip()
-        
-        return json.loads(text)
-    except Exception as e:
+        result = gemini_client.generate_json(prompt)
+        ai_cache.set(cache_key, result)
+        return result
+    except gemini_client.GeminiUnavailable:
         return {
             "summary": f"AI analysis unavailable for {company_name}. Check manually.",
             "sentiment": "neutral",
             "action": "HOLD",
             "impact": f"P&L: ₹{round(pnl,2)} ({round(pnl_pct,2)}%)",
-            "key_point": f"API Error: {str(e)[:50]}...",
+            "key_point": "AI summary is temporarily unavailable.",
             "risk_level": "medium"
         }
 
 async def summarize_news(*args, **kwargs):
-    import asyncio
     return await asyncio.to_thread(summarize_news_sync, *args, **kwargs)
 
 
@@ -82,7 +73,6 @@ def generate_technical_digest_sync(symbol: str, company_name: str, ta_data: dict
     Analyzes stocks using deterministic mathematical calculations, market structure,
     volume, support/resistance confluence zones, and risk/reward.
     """
-    api_key = os.getenv("GEMINI_API_KEY")
     current_price = ta_data.get("current_price", 0)
     change_pct = ta_data.get("change_percent", 0)
     rsi = ta_data.get("rsi_14", 50)
@@ -169,7 +159,7 @@ Respond ONLY with a valid JSON object following this exact schema:
   "why": "Setup derived from pivot positioning, EMA alignment, and RSI momentum."
 }}"""
 
-    if not api_key:
+    if not gemini_client.is_configured():
         return {
             "stock": symbol,
             "current_price": current_price,
@@ -204,22 +194,12 @@ Respond ONLY with a valid JSON object following this exact schema:
             "why": f"Quantitative score of {setup_score}/100 based on pivot alignment and moving averages."
         }
 
+    cache_key = ("ta", symbol, current_price, setup_score)
+    cached = ai_cache.get(cache_key)
+    if cached is not None:
+        return cached
     try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={api_key}"
-        headers = {"Content-Type": "application/json"}
-        data = {
-            "contents": [{"parts": [{"text": system_prompt}]}],
-            "generationConfig": {"temperature": 0.2}
-        }
-
-        response = requests.post(url, headers=headers, json=data, timeout=15)
-        response.raise_for_status()
-
-        result = response.json()
-        text = result["candidates"][0]["content"]["parts"][0]["text"].strip()
-        text = text.replace("```json", "").replace("```", "").strip()
-
-        parsed = json.loads(text)
+        parsed = gemini_client.generate_json(system_prompt)
 
         # Sanity check: Ensure target_1 != stop_loss != current_price
         ts = parsed.get("trade_setup", {})
@@ -228,9 +208,9 @@ Respond ONLY with a valid JSON object following this exact schema:
         if not ts.get("stop_loss") or ts.get("stop_loss") == current_price:
             ts["stop_loss"] = sl
         parsed["trade_setup"] = ts
-
+        ai_cache.set(cache_key, parsed)
         return parsed
-    except Exception as e:
+    except gemini_client.GeminiUnavailable:
         return {
             "stock": symbol,
             "current_price": current_price,
@@ -238,7 +218,7 @@ Respond ONLY with a valid JSON object following this exact schema:
             "trade_status": trade_status,
             "technical_stance": stance,
             "confidence_score": setup_score,
-            "summary": f"Technical analysis for {company_name}: RSI at {rsi}, Price ₹{current_price}. {str(e)[:50]}",
+            "summary": f"Technical analysis for {company_name}: RSI at {rsi}, Price ₹{current_price}. AI reasoning is temporarily unavailable.",
             "market_structure": f"Price trading near Pivot ₹{pivots.get('pivot')}.",
             "volume": vol_status,
             "momentum": "Neutral",
@@ -261,5 +241,4 @@ Respond ONLY with a valid JSON object following this exact schema:
 
 
 async def generate_technical_digest(*args, **kwargs):
-    import asyncio
     return await asyncio.to_thread(generate_technical_digest_sync, *args, **kwargs)

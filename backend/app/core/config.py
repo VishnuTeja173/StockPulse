@@ -1,0 +1,55 @@
+"""Application settings, read once from the environment (and backend/.env)."""
+from functools import lru_cache
+from pathlib import Path
+from typing import List
+
+from pydantic import AliasChoices, Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+DATA_DIR = BACKEND_DIR / "data"
+DEV_JWT_SECRET = "dev-only-insecure-secret-change-me"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8", extra="ignore")
+
+    # `ENV` is accepted as an alias because older .env files and deploy configs used it.
+    app_env: str = Field(default="development", validation_alias=AliasChoices("APP_ENV", "ENV"))
+    database_url: str = Field(default=f"sqlite:///{(BACKEND_DIR / 'stockpulse.db').as_posix()}")
+    jwt_secret_key: str = Field(default="")
+    jwt_ttl_minutes: int = Field(default=60 * 24 * 7)
+    gemini_api_key: str = Field(default="")
+    gemini_model: str = Field(default="gemini-flash-latest")
+    cors_allowed_origins: str = Field(default="http://localhost:5173,http://127.0.0.1:5173")
+    scheduler_enabled: bool = Field(default=True)
+    bootstrap_ipo_data: bool = Field(default=True)
+    log_level: str = Field(default="INFO")
+    http_timeout_seconds: float = Field(default=10.0)
+    vapid_public_key: str = Field(default="")
+    vapid_private_key: str = Field(default="")
+    vapid_subject: str = Field(default="mailto:admin@example.com")
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env.strip().lower() in ("production", "prod")
+
+    @property
+    def cors_origins(self) -> List[str]:
+        return [o.strip() for o in self.cors_allowed_origins.split(",") if o.strip()]
+
+    @property
+    def effective_jwt_secret(self) -> str:
+        return self.jwt_secret_key or DEV_JWT_SECRET
+
+    def validate_for_startup(self) -> None:
+        """Fail fast on unsafe production configuration."""
+        if self.is_production and not self.jwt_secret_key:
+            raise RuntimeError("JWT_SECRET_KEY must be set when APP_ENV=production")
+        if self.is_production and self.jwt_secret_key == DEV_JWT_SECRET:
+            raise RuntimeError("JWT_SECRET_KEY must not use the development default in production")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

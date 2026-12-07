@@ -5,7 +5,6 @@
 
 import os
 import json
-import yaml
 import pandas as pd
 from datetime import datetime, date
 from typing import Dict, Any, List, Optional, Tuple
@@ -14,18 +13,21 @@ from services.scoring.final_score import compute_all_ipo_scores, MODEL_VERSION
 from services.scoring.base import get_scoring_config
 
 
+DATASET_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "ipo_dataset")
+MASTER_FILE_NAME = "master_ipo_2024_2025_2026.csv"
+
+
 def find_dataset_dir() -> str:
-    """Finds the dataset directory, checking nested or top-level locations."""
-    base = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    candidate_1 = os.path.join(base, "IPO_2024_2025_2026_MODEL_TRAINING_DATASET_v5", "IPO_2024_2025_2026_MODEL_TRAINING_DATASET_v5")
-    if os.path.exists(candidate_1) and os.path.exists(os.path.join(candidate_1, "master_ipo_2024_2025_2026.csv")):
-        return candidate_1
+    """The read-only source dataset (backend/data/ipo_dataset). Training output goes to ./derived."""
+    if os.path.exists(os.path.join(DATASET_DIR, MASTER_FILE_NAME)):
+        return DATASET_DIR
+    raise FileNotFoundError(f"IPO dataset not found at {DATASET_DIR}")
 
-    candidate_2 = os.path.join(base, "IPO_2024_2025_2026_MODEL_TRAINING_DATASET_v5")
-    if os.path.exists(candidate_2) and os.path.exists(os.path.join(candidate_2, "master_ipo_2024_2025_2026.csv")):
-        return candidate_2
 
-    raise FileNotFoundError("IPO_2024_2025_2026_MODEL_TRAINING_DATASET_v5 directory not found")
+def derived_dir(dataset_dir: Optional[str] = None) -> str:
+    path = os.path.join(dataset_dir or find_dataset_dir(), "derived")
+    os.makedirs(path, exist_ok=True)
+    return path
 
 
 class IpoEvidenceResearchModel:
@@ -43,10 +45,13 @@ class IpoEvidenceResearchModel:
         self.dataset_dir = dataset_dir or find_dataset_dir()
         self.master_file = os.path.join(self.dataset_dir, "master_ipo_2024_2025_2026.csv")
         self.facts_file = os.path.join(self.dataset_dir, "primary_facts_long_2024_2025_2026.csv")
-        self.features_file = os.path.join(self.dataset_dir, "model_features_and_scores.csv")
+        # Training never overwrites the source dataset: it writes to derived/ and reads that copy when present.
+        self.source_features_file = os.path.join(self.dataset_dir, "model_features_and_scores.csv")
+        self.derived_features_file = os.path.join(self.dataset_dir, "derived", "model_features_and_scores.csv")
+        self.features_file = (self.derived_features_file if os.path.exists(self.derived_features_file)
+                              else self.source_features_file)
         self.outcome_file = os.path.join(self.dataset_dir, "outcome_layer_post_listing.csv")
         self.audit_file = os.path.join(self.dataset_dir, "dataset_audit.csv")
-        self.config_file = os.path.join(self.dataset_dir, "scoring_config.yaml")
 
         self._load_datasets()
 
@@ -376,7 +381,9 @@ class IpoEvidenceResearchModel:
 
         # Save to model_features_and_scores.csv
         out_df = pd.DataFrame(updated_rows)
-        out_df.to_csv(self.features_file, index=False)
+        derived_dir(self.dataset_dir)
+        out_df.to_csv(self.derived_features_file, index=False)
+        self.features_file = self.derived_features_file
 
         return {
             "total_processed": len(updated_rows),

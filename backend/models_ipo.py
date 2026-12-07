@@ -9,7 +9,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 from datetime import datetime, date
-from database import Base
+from app.db.session import Base
 
 
 class IpoCompany(Base):
@@ -35,6 +35,10 @@ class IpoCompany(Base):
     market_cap = Column(Float, nullable=True)  # in crores
     # Status
     is_active = Column(Boolean, default=True)
+    # Provenance: dataset | curated_sme | curated_upcoming | live | sample
+    source = Column(String, nullable=True, index=True)
+    is_sample = Column(Boolean, nullable=False, default=False, server_default="0")
+    buy_analysis_cached_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

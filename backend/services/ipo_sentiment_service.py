@@ -7,21 +7,20 @@
 #   3. Deterministic Financial/IPO NLP Lexicon + Optional Gemini AI Summary
 # ──────────────────────────────────────────────────────────────────────
 
-import json
 import logging
 import math
-import os
 import re
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote_plus
 
-import feedparser
 import requests
 from sqlalchemy.orm import Session
 
 from models_ipo import IpoCompany, IpoSentimentSnapshot
 from services.news_service import get_stock_news
+from app.ai import gemini_client
+from app.news.service import fetch_rss
 
 logger = logging.getLogger(__name__)
 
@@ -60,57 +59,22 @@ def _clean_company_query(company_name: str, ticker: str = "") -> str:
 
 
 def fetch_ipo_news(symbol: str, company_name: str = "", limit: int = 10) -> List[Dict[str, Any]]:
-    """
-    Fetch IPO & stock-specific news via Google News RSS.
-    Reuses news_service.get_stock_news plus IPO-focused RSS queries.
-    """
+    """IPO and stock news via the shared Google News fetcher, topped up with general stock news."""
     query_name = _clean_company_query(company_name, symbol)
-    encoded_name = quote_plus(query_name)
-    encoded_sym = quote_plus(symbol.replace(".NS", "").replace(".BO", "").strip())
-
-    feeds = [
-        f"https://news.google.com/rss/search?q={encoded_name}+IPO+GMP+OR+subscription&hl=en-IN&gl=IN&ceid=IN:en",
-        f"https://news.google.com/rss/search?q={encoded_name}+share+price+OR+stock+NSE&hl=en-IN&gl=IN&ceid=IN:en",
-        f"https://news.google.com/rss/search?q={encoded_sym}+IPO+India&hl=en-IN&gl=IN&ceid=IN:en",
-    ]
-
-    seen = set()
-    items: List[Dict[str, Any]] = []
-
-    for url in feeds:
-        try:
-            feed = feedparser.parse(url)
-            for entry in getattr(feed, "entries", [])[:6]:
-                title = (entry.get("title") or "").strip()
-                if not title or title in seen:
-                    continue
-                seen.add(title)
-                items.append({
-                    "title": title,
-                    "link": entry.get("link", ""),
-                    "published": getattr(entry, "published", ""),
-                    "source": (entry.get("source", {}) or {}).get("title") or "Google News",
-                    "summary": re.sub(r"<[^>]+>", " ", (entry.get("summary") or ""))[:220].strip(),
-                    "channel": "news",
-                })
-                if len(items) >= limit:
-                    return items
-        except Exception as exc:
-            logger.debug(f"Google News RSS parse error for {query_name}: {exc}")
-
-    # Fallback to general stock news service if IPO queries returned few results
+    clean_symbol = symbol.replace(".NS", "").replace(".BO", "").strip()
+    items = fetch_rss([f"{query_name} IPO GMP OR subscription", f"{query_name} share price OR stock NSE",
+                       f"{clean_symbol} IPO India"], limit=limit, per_feed=6)
     if len(items) < 3:
+        seen = {i["title"] for i in items}
         try:
             for item in get_stock_news(symbol, company_name):
-                title = item.get("title", "")
-                if title and title not in seen:
-                    seen.add(title)
+                if item.get("title") and item["title"] not in seen:
+                    seen.add(item["title"])
                     items.append({**item, "channel": "news"})
                     if len(items) >= limit:
                         break
         except Exception:
             pass
-
     return items
 
 
@@ -285,8 +249,7 @@ def _gemini_synthesize_sentiment(
     social_items: List[Dict[str, Any]],
 ) -> Optional[Dict[str, Any]]:
     """Optionally refine sentiment & produce an executive summary via Gemini API."""
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key or (not news_items and not social_items):
+    if not gemini_client.is_configured() or (not news_items and not social_items):
         return None
 
     news_lines = "\n".join(f"- [News] {n['title']}" for n in news_items[:6])
@@ -302,17 +265,7 @@ def _gemini_synthesize_sentiment(
     )
 
     try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={api_key}"
-        resp = requests.post(
-            url,
-            headers={"Content-Type": "application/json"},
-            json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.2}},
-            timeout=10,
-        )
-        resp.raise_for_status()
-        text = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-        text = text.replace("```json", "").replace("```", "").strip()
-        parsed = json.loads(text)
+        parsed = gemini_client.generate_json(prompt, timeout=12)
         score = float(parsed.get("sentiment_score", 50.0))
         parsed["sentiment_score"] = max(0.0, min(100.0, score))
         return parsed

@@ -1,0 +1,26 @@
+model_version: ipo_research_v1.0
+final_research_score:
+  fundamental_quality: 0.50
+  business_quality: 0.15
+  governance: 0.10
+  valuation: 0.15
+  ipo_quality: 0.10
+investment_setup_score:
+  fundamental_quality: 0.35
+  business_quality: 0.20
+  valuation: 0.25
+  governance: 0.10
+  risk_inverse: 0.10
+research_status:
+  strong_research_candidate: "final >= 85 AND risk < 25 AND confidence >= 70"
+  research_candidate: "final >= 75 AND risk < 40 AND confidence >= 55"
+  watch: "final >= 65"
+  neutral: "final < 65"
+  high_risk: "critical_risk_override == true"
+  insufficient_data: "confidence < 40"
+rules:
+  negative_pat: "P/E = N/A"
+  negative_ebitda: "EV/EBITDA = N/A"
+  negative_equity: "ROE/PB = N/A"
+  missing_data: "redistribute available weights or reduce confidence; never convert NULL to zero"
+  historical_cutoff: "only public information on or before decision date"

@@ -503,6 +503,7 @@ def analyze_company_buy_opportunity(
     existing.reasons_for = analysis_res["reasons_for"]
     existing.reasons_against = analysis_res["reasons_against"]
     existing.details = analysis_res["details"]
+    company.buy_analysis_cached_at = existing.analyzed_at
 
     db.commit()
     db.refresh(existing)

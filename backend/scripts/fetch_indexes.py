@@ -1,104 +1,78 @@
-import urllib.request
+"""Refresh data/indexes.json and data/symbols.json from niftyindices.com constituent CSVs.
+
+Run from backend/:  python -m scripts.fetch_indexes
+SSL certificates are verified. Existing files are kept for any index that fails to download.
+"""
 import csv
 import json
-import os
-import ssl
+import urllib.request
+from pathlib import Path
 
-# Disable SSL verification if needed for urllib
-ctx = ssl.create_default_context()
-ctx.check_hostname = False
-ctx.verify_mode = ssl.CERT_NONE
-
-def fetch_nse_index(url):
-    try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-        response = urllib.request.urlopen(req, context=ctx)
-        content = response.read().decode('utf-8').splitlines()
-        
-        reader = csv.DictReader(content)
-        symbols = []
-        for row in reader:
-            # Keys or values in the CSV might be None due to malformed trailing commas
-            cleaned_row = {}
-            for k, v in row.items():
-                k_str = k.strip() if k else ""
-                v_str = v.strip() if v else ""
-                cleaned_row[k_str] = v_str
-            
-            symbol = cleaned_row.get("Symbol")
-            if symbol:
-                symbols.append(symbol + ".NS")
-        return symbols
-    except Exception as e:
-        print(f"Error fetching {url}: {e}")
-        return []
-
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+BASE = "https://niftyindices.com/IndexConstituent/"
 NSE_URLS = {
-    "NIFTY 50": "https://niftyindices.com/IndexConstituent/ind_nifty50list.csv",
-    "NIFTY NEXT 50": "https://niftyindices.com/IndexConstituent/ind_niftynext50list.csv",
-    "NIFTY 100": "https://niftyindices.com/IndexConstituent/ind_nifty100list.csv",
-    "NIFTY 200": "https://niftyindices.com/IndexConstituent/ind_nifty200list.csv",
-    "NIFTY 500": "https://niftyindices.com/IndexConstituent/ind_nifty500list.csv",
-    "NIFTY MIDCAP 50": "https://niftyindices.com/IndexConstituent/ind_niftymidcap50list.csv",
-    "NIFTY MIDCAP 100": "https://niftyindices.com/IndexConstituent/ind_niftymidcap100list.csv",
-    "NIFTY MIDCAP 150": "https://niftyindices.com/IndexConstituent/ind_niftymidcap150list.csv",
-    "NIFTY SMALLCAP 50": "https://niftyindices.com/IndexConstituent/ind_niftysmallcap50list.csv",
-    "NIFTY SMALLCAP 100": "https://niftyindices.com/IndexConstituent/ind_niftysmallcap100list.csv",
-    "NIFTY SMALLCAP 250": "https://niftyindices.com/IndexConstituent/ind_niftysmallcap250list.csv",
-    "NIFTY BANK": "https://niftyindices.com/IndexConstituent/ind_niftybanklist.csv",
-    "NIFTY AUTO": "https://niftyindices.com/IndexConstituent/ind_niftyautolist.csv",
-    "NIFTY IT": "https://niftyindices.com/IndexConstituent/ind_niftyitlist.csv",
-    "NIFTY PHARMA": "https://niftyindices.com/IndexConstituent/ind_niftypharmalist.csv",
-    "NIFTY FMCG": "https://niftyindices.com/IndexConstituent/ind_niftyfmcglist.csv",
-    "NIFTY METAL": "https://niftyindices.com/IndexConstituent/ind_niftymetallist.csv",
-    "NIFTY REALTY": "https://niftyindices.com/IndexConstituent/ind_niftyrealtylist.csv",
-    "NIFTY MEDIA": "https://niftyindices.com/IndexConstituent/ind_niftymedialist.csv",
-    "NIFTY ENERGY": "https://niftyindices.com/IndexConstituent/ind_niftyenergylist.csv",
-    "NIFTY INFRA": "https://niftyindices.com/IndexConstituent/ind_niftyinfralist.csv",
-    "NIFTY FIN SERVICE": "https://niftyindices.com/IndexConstituent/ind_niftyfinlist.csv"
+    "NIFTY 50": "ind_nifty50list.csv",
+    "NIFTY NEXT 50": "ind_niftynext50list.csv",
+    "NIFTY 100": "ind_nifty100list.csv",
+    "NIFTY 200": "ind_nifty200list.csv",
+    "NIFTY 500": "ind_nifty500list.csv",
+    "NIFTY MIDCAP 50": "ind_niftymidcap50list.csv",
+    "NIFTY MIDCAP 100": "ind_niftymidcap100list.csv",
+    "NIFTY MIDCAP 150": "ind_niftymidcap150list.csv",
+    "NIFTY SMALLCAP 50": "ind_niftysmallcap50list.csv",
+    "NIFTY SMALLCAP 100": "ind_niftysmallcap100list.csv",
+    "NIFTY SMALLCAP 250": "ind_niftysmallcap250list.csv",
+    "NIFTY BANK": "ind_niftybanklist.csv",
+    "NIFTY AUTO": "ind_niftyautolist.csv",
+    "NIFTY IT": "ind_niftyitlist.csv",
+    "NIFTY PHARMA": "ind_niftypharmalist.csv",
+    "NIFTY FMCG": "ind_niftyfmcglist.csv",
+    "NIFTY METAL": "ind_niftymetallist.csv",
+    "NIFTY REALTY": "ind_niftyrealtylist.csv",
+    "NIFTY MEDIA": "ind_niftymedialist.csv",
+    "NIFTY ENERGY": "ind_niftyenergylist.csv",
+    "NIFTY INFRA": "ind_niftyinfralist.csv",
+    "NIFTY FIN SERVICE": "ind_niftyfinlist.csv",
 }
 
-# Hardcoded SENSEX 30 constituents
-SENSEX = [
-    "ASIANPAINT", "AXISBANK", "BAJAJ-AUTO", "BAJFINANCE", "BAJAJFINSV", 
-    "BHARTIARTL", "HCLTECH", "HDFCBANK", "HINDUNILVR", "ICICIBANK", 
-    "INDUSINDBK", "INFY", "ITC", "JSWSTEEL", "KOTAKBANK", 
-    "LT", "M&M", "MARUTI", "NESTLEIND", "NTPC", 
-    "ONGC", "POWERGRID", "RELIANCE", "SBIN", "SUNPHARMA", 
-    "TCS", "TATAMOTORS", "TATASTEEL", "TECHM", "TITAN", 
-    "ULTRACEMCO", "WIPRO"
-]
 
-def main():
-    indexes_data = {}
-    
-    # Process NSE
-    for name, url in NSE_URLS.items():
-        print(f"Fetching {name}...")
-        symbols = fetch_nse_index(url)
-        if symbols:
-            indexes_data[name] = symbols
-            print(f"  -> Found {len(symbols)} symbols.")
-        else:
-            print(f"  -> Failed to fetch {name}.")
-    
-    # Add BSE Sensex
-    print("Adding BSE SENSEX...")
-    indexes_data["BSE SENSEX"] = [s + ".BO" for s in SENSEX]
-    print(f"  -> Added {len(SENSEX)} symbols.")
-    
-    # Write to JSON
-    # Go up one level from scripts to backend
-    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    output_path = os.path.join(base_dir, "data", "indexes.json")
-    
-    # Ensure data directory exists
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    
-    with open(output_path, "w") as f:
-        json.dump({"indexes": indexes_data}, f, indent=2)
-    
-    print(f"Successfully generated {output_path} with {len(indexes_data)} indexes.")
+def fetch_rows(url: str):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (StockPulse index refresh)"})
+    with urllib.request.urlopen(req, timeout=20) as response:
+        lines = response.read().decode("utf-8", errors="replace").splitlines()
+    rows = []
+    for row in csv.DictReader(lines):
+        # Malformed rows put extra cells in a list under the None key; ignore them.
+        cleaned = {k.strip(): (v or "").strip() for k, v in row.items() if isinstance(k, str) and not isinstance(v, list)}
+        symbol = cleaned.get("Symbol")
+        if symbol and not symbol.upper().startswith("DUMMY"):
+            rows.append(cleaned)
+    return rows
+
+
+def main() -> None:
+    index_path = DATA_DIR / "indexes.json"
+    symbols_path = DATA_DIR / "symbols.json"
+    indexes = json.loads(index_path.read_text(encoding="utf-8")).get("indexes", {}) if index_path.exists() else {}
+    names = {s["symbol"]: s for s in json.loads(symbols_path.read_text(encoding="utf-8"))} if symbols_path.exists() else {}
+    for index_name, file_name in NSE_URLS.items():
+        try:
+            rows = fetch_rows(BASE + file_name)
+        except Exception as exc:  # keep the previous list for this index
+            print(f"! {index_name}: {exc}")
+            continue
+        if not rows:
+            print(f"! {index_name}: no usable rows; keeping the previous list")
+            continue
+        indexes[index_name] = [r["Symbol"] + ".NS" for r in rows]
+        for r in rows:
+            names[r["Symbol"]] = {"symbol": r["Symbol"], "name": r.get("Company Name", r["Symbol"]),
+                                  "industry": r.get("Industry", "")}
+        print(f"  {index_name}: {len(rows)}")
+    index_path.write_text(json.dumps({"indexes": indexes}, indent=2), encoding="utf-8")
+    symbols_path.write_text(json.dumps(sorted(names.values(), key=lambda s: s["symbol"]), indent=1), encoding="utf-8")
+    print(f"Wrote {len(indexes)} indexes and {len(names)} symbols.")
+
 
 if __name__ == "__main__":
     main()

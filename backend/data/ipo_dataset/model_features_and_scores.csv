@@ -1,0 +1,212 @@
+record_id,company,revenue_cagr_3y_pct,pat_cagr_3y_pct,eps_cagr_3y_pct,latest_revenue_yoy_pct,latest_pat_yoy_pct,roce_pct,roe_pct,ebitda_margin_pct,pat_margin_pct,cfo_pat_ratio,fcf_cr,fcf_pat_ratio,debt_equity,net_debt_ebitda,interest_coverage,revenue_growth_consistency,margin_consistency,fcf_consistency,promoter_holding_pct,promoter_pledge_pct,top5_customer_pct,pe_at_ipo,ev_ebitda_at_ipo,pb_at_ipo,fundamental_quality,business_quality,governance,valuation,ipo_quality,risk_score,confidence_score,moat_score,final_research_score,investment_setup_score,research_status,critical_risk_override,data_completeness_pct,feature_cutoff_date,historical_leakage_allowed,outcome_features_allowed,primary_document_required,calculation_engine_version,scoring_model_version
+IPO2024_001,Unimech Aerospace,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-31,False,False,True,v1.0,1.0
+IPO2024_002,Senores Pharmaceuticals,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-30,False,False,True,v1.0,1.0
+IPO2024_003,Ventive Hospitality,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-30,False,False,True,v1.0,1.0
+IPO2024_004,Carraro India,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-30,False,False,True,v1.0,1.0
+IPO2024_005,Concord Enviro Systems,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-27,False,False,True,v1.0,1.0
+IPO2024_006,Sanathan Textiles,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-27,False,False,True,v1.0,1.0
+IPO2024_007,Mamata Machinery,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-27,False,False,True,v1.0,1.0
+IPO2024_008,DAM Capital Advisors,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-27,False,False,True,v1.0,1.0
+IPO2024_009,Transrail Lighting,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-27,False,False,True,v1.0,1.0
+IPO2024_010,International Gemmological Institute,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-20,False,False,True,v1.0,1.0
+IPO2024_011,Inventurus Knowledge Solutions,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-19,False,False,True,v1.0,1.0
+IPO2024_012,Vishal Mega Mart,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-18,False,False,True,v1.0,1.0
+IPO2024_013,One Mobikwik Systems,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-18,False,False,True,v1.0,1.0
+IPO2024_014,Sai Life Sciences,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-18,False,False,True,v1.0,1.0
+IPO2024_015,Suraksha Diagnostic,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-12-06,False,False,True,v1.0,1.0
+IPO2024_016,Enviro Infra Engineers,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-11-29,False,False,True,v1.0,1.0
+IPO2024_017,NTPC Green Energy,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-11-27,False,False,True,v1.0,1.0
+IPO2024_018,Zinka Logistics Solutions,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-11-22,False,False,True,v1.0,1.0
+IPO2024_019,Niva Bupa Health Insurance,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-11-14,False,False,True,v1.0,1.0
+IPO2024_020,ACME Solar Holdings,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-11-13,False,False,True,v1.0,1.0
+IPO2024_021,Swiggy,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-11-13,False,False,True,v1.0,1.0
+IPO2024_022,Sagility India,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-11-12,False,False,True,v1.0,1.0
+IPO2024_023,Afcons Infrastructure,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-11-04,False,False,True,v1.0,1.0
+IPO2024_024,Godavari Biorefineries,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-10-30,False,False,True,v1.0,1.0
+IPO2024_025,Deepak Builders & Engineers India,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-10-28,False,False,True,v1.0,1.0
+IPO2024_026,Waaree Energies,99.83,300.0,,,,34.2,31.27,14.15,11.18,2.45,,,0.08,,,,,,64.3,0.0,,33.8,21.4,9.5,85.5,78.4,92.0,55.0,81.2,19.1,63.5,60.0,80.09,76.66,RESEARCH CANDIDATE,False,60.0,2024-10-28,False,False,True,v1.0,1.0
+IPO2024_027,Hyundai Motor India,21.4,45.39,,,,52.8,52.7,13.1,8.68,1.24,,,0.13,,,,,,82.5,0.0,,26.3,16.5,13.8,82.5,70.9,92.0,66.7,55.2,21.9,63.5,60.0,76.62,76.74,RESEARCH CANDIDATE,False,42.9,2024-10-22,False,False,True,v1.0,1.0
+IPO2024_028,Garuda Construction and Engineering,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-10-15,False,False,True,v1.0,1.0
+IPO2024_029,Diffusion Engineers,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-10-04,False,False,True,v1.0,1.0
+IPO2024_030,KRN Heat Exchanger,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-10-03,False,False,True,v1.0,1.0
+IPO2024_031,Manba Finance,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-09-30,False,False,True,v1.0,1.0
+IPO2024_032,Northern Arc Capital,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-09-24,False,False,True,v1.0,1.0
+IPO2024_033,Arkade Developers,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-09-24,False,False,True,v1.0,1.0
+IPO2024_034,Western Carriers India,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-09-24,False,False,True,v1.0,1.0
+IPO2024_035,P N Gadgil Jewellers,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-09-17,False,False,True,v1.0,1.0
+IPO2024_036,Kross,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-09-16,False,False,True,v1.0,1.0
+IPO2024_037,Tolins Tyres,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-09-16,False,False,True,v1.0,1.0
+IPO2024_038,Bajaj Housing Finance,42.21,56.14,,,,14.8,15.2,32.5,22.72,0.97,,,5.29,,,,,,88.75,0.0,,28.2,,3.2,77.67,72.8,92.0,55.0,71.8,30.5,63.5,60.0,74.38,71.65,HIGH RISK,True,48.6,2024-09-16,False,False,True,v1.0,1.0
+IPO2024_039,Shree Tirupati Balajee Agro Trading,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-09-12,False,False,True,v1.0,1.0
+IPO2024_040,Gala Precision Engineering,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-09-09,False,False,True,v1.0,1.0
+IPO2024_041,Baazar Style Retail,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-09-06,False,False,True,v1.0,1.0
+IPO2024_042,ECOS (India) Mobility & Hospitality,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-09-04,False,False,True,v1.0,1.0
+IPO2024_043,Premier Energies,76.06,,,,,28.5,26.0,16.2,7.36,1.55,,,0.51,,,,,,72.23,0.0,,21.8,,,81.83,78.4,92.0,75.0,70.7,19.1,63.5,60.0,80.2,80.37,RESEARCH CANDIDATE,False,28.6,2024-09-03,False,False,True,v1.0,1.0
+IPO2024_044,Orient Technologies,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-08-28,False,False,True,v1.0,1.0
+IPO2024_045,Interarch Building Products,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-08-26,False,False,True,v1.0,1.0
+IPO2024_046,Saraswati Saree Depot,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-08-20,False,False,True,v1.0,1.0
+IPO2024_047,Unicommerce eSolutions,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-08-13,False,False,True,v1.0,1.0
+IPO2024_048,Brainbees Solutions,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-08-13,False,False,True,v1.0,1.0
+IPO2024_049,Ola Electric Mobility,266.28,,,,,-45.0,-78.4,-26.5,-31.6,,,,0.89,,,,,,36.94,0.0,,,,,68.0,66.6,87.0,50.0,82.0,25.5,63.5,60.0,68.38,65.76,WATCH,False,45.7,2024-08-09,False,False,True,v1.0,1.0
+IPO2024_050,Ceigall India,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-08-08,False,False,True,v1.0,1.0
+IPO2024_051,Akums Drugs & Pharmaceuticals,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-08-06,False,False,True,v1.0,1.0
+IPO2024_052,Sanstar,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-07-26,False,False,True,v1.0,1.0
+IPO2024_053,Bansal Wire Industries,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-07-10,False,False,True,v1.0,1.0
+IPO2024_054,Emcure Pharmaceuticals,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-07-10,False,False,True,v1.0,1.0
+IPO2024_055,Vraj Iron and Steel,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-07-03,False,False,True,v1.0,1.0
+IPO2024_056,Allied Blenders and Distillers,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-07-02,False,False,True,v1.0,1.0
+IPO2024_057,Stanley Lifestyles,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-06-28,False,False,True,v1.0,1.0
+IPO2024_058,DEE Development Engineers,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-06-26,False,False,True,v1.0,1.0
+IPO2024_059,Akme Fintrade India,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-06-26,False,False,True,v1.0,1.0
+IPO2024_060,Le Travenues Technology (ixigo),,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-06-18,False,False,True,v1.0,1.0
+IPO2024_061,Kronox Lab Sciences,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-06-10,False,False,True,v1.0,1.0
+IPO2024_062,Awfis Space Solutions,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-05-30,False,False,True,v1.0,1.0
+IPO2024_063,Go Digit General Insurance,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-05-23,False,False,True,v1.0,1.0
+IPO2024_064,Aadhar Housing Finance,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-05-15,False,False,True,v1.0,1.0
+IPO2024_065,TBO Tek,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-05-15,False,False,True,v1.0,1.0
+IPO2024_066,Indegene,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-05-13,False,False,True,v1.0,1.0
+IPO2024_067,JNK India,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-04-30,False,False,True,v1.0,1.0
+IPO2024_068,Bharti Hexacom,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-04-12,False,False,True,v1.0,1.0
+IPO2024_069,SRM Contractors,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-04-03,False,False,True,v1.0,1.0
+IPO2024_070,Krystal Integrated Services,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-03-21,False,False,True,v1.0,1.0
+IPO2024_071,Popular Vehicles and Services,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-03-19,False,False,True,v1.0,1.0
+IPO2024_072,Gopal Snacks,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-03-14,False,False,True,v1.0,1.0
+IPO2024_073,JG Chemicals,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-03-13,False,False,True,v1.0,1.0
+IPO2024_074,R K SWAMY,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-03-12,False,False,True,v1.0,1.0
+IPO2024_075,Mukka Proteins,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-03-07,False,False,True,v1.0,1.0
+IPO2024_076,Exicom Tele-Systems,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-03-05,False,False,True,v1.0,1.0
+IPO2024_077,Platinum Industries,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-03-05,False,False,True,v1.0,1.0
+IPO2024_078,GPT Healthcare,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-02-29,False,False,True,v1.0,1.0
+IPO2024_079,Juniper Hotels,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-02-28,False,False,True,v1.0,1.0
+IPO2024_080,Vibhor Steel Tubes,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-02-20,False,False,True,v1.0,1.0
+IPO2024_081,Entero Healthcare Solutions,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-02-16,False,False,True,v1.0,1.0
+IPO2024_082,Capital Small Finance Bank,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-02-14,False,False,True,v1.0,1.0
+IPO2024_083,Jana Small Finance Bank,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-02-14,False,False,True,v1.0,1.0
+IPO2024_084,Rashi Peripherals,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-02-14,False,False,True,v1.0,1.0
+IPO2024_085,Apeejay Surrendra Park Hotels,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-02-12,False,False,True,v1.0,1.0
+IPO2024_086,BLS E-Services,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-02-06,False,False,True,v1.0,1.0
+IPO2024_087,Nova AgriTech,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-01-31,False,False,True,v1.0,1.0
+IPO2024_088,EPACK Durable,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-01-30,False,False,True,v1.0,1.0
+IPO2024_089,Medi Assist Healthcare Services,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-01-23,False,False,True,v1.0,1.0
+IPO2024_090,Jyoti CNC Automation,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,2024-01-16,False,False,True,v1.0,1.0
+ipo25_001,Gujarat Kidney Super Speciality,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_002,KSH International,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_003,ICICI Prudential AMC,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_004,Park Medi World,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_005,NephroPlus,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_006,Corona Remedies,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_007,Wakefit Innovations,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_008,Vidya Wires,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_009,Meesho,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_010,Aequs,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_011,Sudeep Pharma,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_012,Excelsoft Technologies,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_013,Capillary Technologies,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_014,Fujiyama Solar,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_015,Tenneco Clean Air,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_016,Physicswallah,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_017,Emmvee Photovoltaic,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_018,Pine Labs,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_019,Groww,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_020,Lenskart Solutions,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_021,Studds Accessories,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_022,Orkla India,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_023,Midwest,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_024,Canara HSBC Life,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_025,Rubicon Research,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_026,Canara Robeco,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_027,LG Electronics India,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_028,Tata Capital,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_029,WeWork India,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_030,Advance Agrolife,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_031,Om Freight Forwarders,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_032,Glottis,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_033,Fabtech Technologies,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_034,Pace Digitek,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_035,Amanta Healthcare,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_036,Vikran Engineering,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_037,Anlon Healthcare,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_038,Mangal Electrical,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_039,Vikram Solar,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_040,Gem Aromatics,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_041,Shreeji Shipping,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_042,Patel Retail,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_043,Regaal Resources,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_044,BlueStone Jewellery,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_045,JSW Cement,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_046,All Time Plastics,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_047,Highway Infrastructure,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_048,NSDL,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_049,Sri Lotus Developers,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_050,M&B Engineering,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_051,Aditya Infotech,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_052,Laxmi India Finance,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_053,Shanti Gold,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_054,Brigade Hotel Ventures,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_055,IndiQube Spaces,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_056,GNG Electronics,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_057,Anthem Biosciences,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_058,Smartworks Coworking,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_059,Travel Food Services,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_060,Crizac,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_061,Indogulf Cropsciences,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_062,HDB Financial Services,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_063,Sambhv Steel Tubes,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_064,Kalpataru,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_065,Ellenbarrie Industrial,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_066,Globe Civil Projects,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_067,ArisInfra Solutions,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_068,Oswal Pumps,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_069,Scoda Tubes,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_070,Prostarm Info Systems,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_071,Schloss Bangalore,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_072,Aegis Vopak Terminals,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_073,Belrise Industries,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_074,Borana Weaves,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_075,Ather Energy,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_076,Quality Power Electrical,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_077,Hexaware Technologies,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_078,Ajax Engineering,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_079,Dr. Agarwal's Health Care,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_080,Denta Water and Infra,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_081,Stallion India,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_082,Laxmi Dental,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_083,Quadrant Future Tek,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_084,Standard Glass Lining,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_085,Indo Farm Equipment,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_086,TruAlt Bioenergy,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_087,Jinkushal Industries,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_088,Jain Resource Recycling,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_089,EPACK Prefab,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_090,BMW Ventures,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_091,Solarworld Energy,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_092,Seshaasai Technologies,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_093,Jaro Education,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_094,Anand Rathi Share,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_095,Ganesh Consumer Products,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_096,Atlanta Electricals,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_097,GK Energy,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_098,Saatvik Green Energy,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_099,iValue Infosolutions,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_100,VMS TMT,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_101,Euro Pratik Sales,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_102,Urban Company,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_103,Shringar House of Mangalsutra,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo25_104,Dev Accelerator,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_001,Bharat Coking Coal,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_002,Amagi Media Labs,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_003,Shadowfax Technologies,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_004,ESDS Software,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_005,Purple Style Labs,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_006,Rays of Belief,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_007,Deepa Jewellers,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_008,Pranav Constructions,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_009,Glass Wall Systems,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_010,Kanohar Electricals,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_011,Prasol Chemicals,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_012,Karamtara Engineering,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_013,LCC Projects,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_014,Manipal Payment & Identity Solutions,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_015,Rentomojo,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_016,Steamhouse India,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
+ipo26_017,Veegaland Developers,,,,,,,,,,,,,,,,,,,,0.0,,,,,50.0,67.5,91.2,50.0,68.8,19.1,29.0,60.0,58.63,60.72,INSUFFICIENT DATA,False,-8.6,nan,False,False,True,v1.0,1.0
