@@ -2,7 +2,7 @@
 # Scoring Engine – Risk Score (0–100, Higher = More Risk) & Critical Overrides
 # ──────────────────────────────────────────────────────────────────────
 
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional
 from services.scoring.base import (
     get_scoring_config,
     calculate_weighted_score

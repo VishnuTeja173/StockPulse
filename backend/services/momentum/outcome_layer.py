@@ -118,7 +118,6 @@ class IpoOutcomeLayer:
         max_p = max(window)
         min_p = min(window)
         max_day = window.index(max_p) + 1
-        min_day = window.index(min_p) + 1
 
         max_gain_pct = round(((max_p - issue_price) / issue_price) * 100.0, 2)
         # Max drawdown from peak within the 30-day window

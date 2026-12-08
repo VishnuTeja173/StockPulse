@@ -27,7 +27,7 @@ def get_scoring_config(reload: bool = False) -> Dict[str, Any]:
     try:
         with open(config_path, "r", encoding="utf-8") as f:
             _CONFIG_CACHE = yaml.safe_load(f)
-    except Exception as e:
+    except Exception:
         # Fallback default empty dict if file read fails
         _CONFIG_CACHE = {}
 

@@ -19,8 +19,10 @@ def summarize_news_sync(
     if not gemini_client.is_configured() or not news_items:
         sentiment = "positive" if pnl > 0 else "negative" if pnl < 0 else "neutral"
         action = "HOLD"
-        if pnl_pct > 10: action = "CONSIDER BOOKING PROFIT"
-        elif pnl_pct < -8: action = "REVIEW POSITION"
+        if pnl_pct > 10:
+            action = "CONSIDER BOOKING PROFIT"
+        elif pnl_pct < -8:
+            action = "REVIEW POSITION"
         return {
             "summary": f"You own {quantity} shares of {company_name} at ₹{buy_price}. Current price: ₹{current_price}. {'No recent news found.' if not news_items else 'Add GEMINI_API_KEY in .env for AI analysis.'}",
             "sentiment": sentiment,
@@ -74,13 +76,11 @@ def generate_technical_digest_sync(symbol: str, company_name: str, ta_data: dict
     volume, support/resistance confluence zones, and risk/reward.
     """
     current_price = ta_data.get("current_price", 0)
-    change_pct = ta_data.get("change_percent", 0)
     rsi = ta_data.get("rsi_14", 50)
     macd = ta_data.get("macd", {})
     mas = ta_data.get("moving_averages", {})
     bb = ta_data.get("bollinger_bands", {})
     pivots = ta_data.get("pivot_points", {})
-    zones = ta_data.get("confluence_zones", {})
     market_regime = ta_data.get("market_regime", "NO_CLEAR_SETUP")
     trade_status = ta_data.get("trade_status", "WAIT")
     setup_score = ta_data.get("setup_score", 50)

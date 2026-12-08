@@ -75,6 +75,8 @@ On Windows, `start-stockpulse.bat` starts both servers.
 cd backend && python scripts/make_admin.py you@example.com     # --revoke to undo
 ```
 
+**NSE holiday calendar.** The bundled `backend/data/nse_calendar.json` is a fallback. At startup and daily at 07:00 IST, the app pulls the official list from NSE's holiday API, which overrides the bundled dates. Admin shows each year as `official`, `tentative` (published estimates, such as 2027 until NSE's circular) or `missing`. Muhurat-session timings aren't in the API: set them in the JSON when NSE announces them.
+
 On the first start, the IPO universe loads automatically if its table is empty (`BOOTSTRAP_IPO_DATA`). After that it refreshes at 08:30 and 18:30 IST. You can also refresh it from Admin → IPO data.
 
 ## Configuration (`backend/.env`)
@@ -97,7 +99,7 @@ Frontend: `VITE_API_URL` is the backend URL. It defaults to `http://127.0.0.1:80
 ## Tests
 
 ```bash
-cd backend  && ruff check app tests && python -m pytest -q
+cd backend  && ruff check . && python -m pytest -q
 cd frontend && npx eslint src && npm test && npm run build
 ```
 
@@ -119,7 +121,8 @@ The repo also includes a `backend/Dockerfile` for any container host.
 
 **Frontend on Vercel.** Import the repo with the root directory set to `frontend`, and set `VITE_API_URL` to the Render URL. `vercel.json` handles the SPA rewrites.
 
-**Free-tier caveats:**
-- Render's free instance sleeps after 15 minutes without traffic, and the scheduler sleeps with it. Alerts aren't evaluated while it's asleep. On wake-up, the app squares off any paper positions left open past 15:15.
-- An external uptime pinger on `/healthz` during market hours keeps the instance awake.
-- Free Postgres databases on Render expire after 30 days unless upgraded.
+**Keep it awake.** Render's free instance sleeps after 15 minutes without traffic, and the scheduler sleeps with it. Set the repository variable `API_URL` (GitHub → Settings → Secrets and variables → Actions → Variables) to the Render URL. `.github/workflows/keepalive.yml` then pings `/healthz` every 10 minutes during NSE hours, Monday to Friday. If the instance does sleep, the app squares off any paper positions left open past 15:15 when it wakes up.
+
+**Keep your data.** Render's free Postgres expires after 30 days. For a database that lasts, create a free Postgres on Neon or Supabase and set `DATABASE_URL` to its connection string (with `?sslmode=require`) instead of the Blueprint's database.
+
+**Secrets.** Always set `JWT_SECRET_KEY` (the Blueprint generates one). If it's missing on a cloud host, the API signs logins with a random key that changes on every restart, so everyone gets logged out, and it logs a warning. The same goes for a SQLite `DATABASE_URL` on a host: data is lost on restart.

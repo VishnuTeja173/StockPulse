@@ -317,3 +317,55 @@ def test_time_machine_tolerates_yahoo_gaps():
     too_gappy = pd.concat([g.drop(g.index[10:16]) for _, g in frame.groupby(frame.index.date)])
     sessions, short = timemachine.split_full_sessions(too_gappy, date(2026, 12, 1), last_slot=71)
     assert not sessions and short[0]["missing"] == 6
+
+
+# ---------------------------------------------------------------- calendar sync and status
+
+def test_calendar_year_status_and_nse_sync_overlay(tmp_path, monkeypatch):
+    from app.market import calendar_sync
+    monkeypatch.setattr(calendar, "SYNC_FILE", tmp_path / "synced.json")
+    calendar.reload()
+    try:
+        assert calendar.year_status(date(2026, 6, 1)) == "official"
+        assert calendar.year_status(date(2027, 6, 1)) == "tentative"
+        assert not calendar.is_year_verified(date(2027, 6, 1))
+        assert calendar.year_status(date(2031, 6, 1)) == "missing"
+        assert calendar.holiday_name(date(2027, 1, 26)) == "Republic Day"
+
+        payload = {"CM": [{"tradingDate": "26-Jan-2027", "description": "Republic Day"},
+                          {"tradingDate": "05-Feb-2027", "description": "Some Holiday*"},
+                          {"tradingDate": "garbage"}],
+                   "FO": [{"tradingDate": "08-Feb-2027", "description": "F&O only"}]}
+        years = calendar_sync.parse_holidays(payload)
+        assert years == {"2027": {"2027-01-26": "Republic Day", "2027-02-05": "Some Holiday"}}
+        calendar_sync.write_synced(years)
+
+        assert calendar.year_status(date(2027, 6, 1)) == "official"
+        assert calendar.holiday_name(date(2027, 2, 5)) == "Some Holiday"
+        assert calendar.holiday_name(date(2027, 3, 22)) is None           # tentative Holi replaced
+        assert calendar.special_session(date(2027, 10, 29))               # bundled Muhurat kept
+        assert calendar.market_status(at(date(2027, 2, 5), 11, 0))["calendar_status"] == "official"
+    finally:
+        monkeypatch.undo()
+        calendar.reload()
+
+
+# ---------------------------------------------------------------- ORB scan gap filling
+
+def test_orb_scan_fills_small_gaps_but_not_stale_or_broken_charts():
+    from app.domains.trading.scanner import _fill_gaps
+    day = TRADING_DAY
+    now = at(day, 10, 15)                                   # bars 0..11 complete
+    rows = [(100, 101, 99.5, 100.5, 1000)] * 12
+    full = bars(day, rows)
+    assert _fill_gaps(full, now) is full
+
+    gappy = full.drop(full.index[[5, 8]])
+    filled = _fill_gaps(gappy, now)
+    assert filled is not None and len(filled) == 12 and filled.attrs["gaps_filled"] == 2
+    flat = filled.iloc[5]
+    assert flat.Open == flat.High == flat.Low == flat.Close == full.iloc[4].Close and flat.Volume == 0
+
+    assert _fill_gaps(full.drop(full.index[[1]]), now) is None          # opening range must be real
+    assert _fill_gaps(full.iloc[:-1], now) is None                      # latest bar missing = stale
+    assert _fill_gaps(full.drop(full.index[[4, 5, 6, 7]]), now) is None  # too many gaps

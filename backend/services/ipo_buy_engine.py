@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional
 
 from sqlalchemy.orm import Session
 
-from models_ipo import IpoCompany, IpoMarketAnalysis, IpoScore, IncomeStatement
+from models_ipo import IpoCompany, IpoMarketAnalysis, IncomeStatement
 from services.ipo_sentiment_service import analyze_and_store_ipo_sentiment
 from services.live_ipo_collector import classify_ipo_phase
 from services.scoring_service import score_company_from_db

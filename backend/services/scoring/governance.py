@@ -2,7 +2,7 @@
 # Scoring Engine – Governance Score (0–100)
 # ──────────────────────────────────────────────────────────────────────
 
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, Optional
 from services.scoring.base import (
     get_scoring_config,
     calculate_weighted_score

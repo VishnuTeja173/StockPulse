@@ -2,8 +2,8 @@
 # Scoring Engine – Point-in-Time Historical Backtesting Engine
 # ──────────────────────────────────────────────────────────────────────
 
-from datetime import date, datetime
-from typing import Dict, Any, List, Optional
+from datetime import date
+from typing import Dict, Any, Optional
 from sqlalchemy.orm import Session
 from models_ipo import IpoCompany, IncomeStatement, BalanceSheet, CashFlowStatement, Shareholding
 from services.financial_engine import (

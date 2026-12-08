@@ -8,7 +8,7 @@ from sqlalchemy import (
     ForeignKey, JSON, UniqueConstraint
 )
 from sqlalchemy.orm import relationship
-from datetime import datetime, date
+from datetime import datetime
 from app.db.session import Base
 
 

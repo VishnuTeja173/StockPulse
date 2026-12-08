@@ -62,7 +62,7 @@ def _build_confluence_zones(current_price: float, pivots: dict, mas: dict) -> Di
     """Build multi-level Support and Resistance Confluence Zones with strength scoring."""
     r1, r2, r3 = pivots["r1"], pivots["r2"], pivots["r3"]
     s1, s2, s3 = pivots["s1"], pivots["s2"], pivots["s3"]
-    ma20, ma50, ma200 = mas["ma20"], mas["ma50"], mas["ma200"]
+    ma20 = mas["ma20"]
     
     # Resistance Zones
     r_zones = []
@@ -177,14 +177,22 @@ def get_stock_ta_data(symbol: str, period: str = "6M") -> Dict[str, Any]:
 
             # Confluence Setup Score (0 - 100) (Section 20)
             setup_score = 0
-            if current_price > pivots["pivot"]: setup_score += 10
-            if current_price > ma20: setup_score += 15
-            if current_price > ma50: setup_score += 15
-            if current_price > ma200: setup_score += 10
-            if curr_vol > avg_vol_20: setup_score += 15
-            if 45 <= rsi <= 65: setup_score += 10
-            if macd["histogram"] > 0: setup_score += 10
-            if market_regime in ["BULLISH_TREND", "BULLISH_BREAKOUT"]: setup_score += 15
+            if current_price > pivots["pivot"]:
+                setup_score += 10
+            if current_price > ma20:
+                setup_score += 15
+            if current_price > ma50:
+                setup_score += 15
+            if current_price > ma200:
+                setup_score += 10
+            if curr_vol > avg_vol_20:
+                setup_score += 15
+            if 45 <= rsi <= 65:
+                setup_score += 10
+            if macd["histogram"] > 0:
+                setup_score += 10
+            if market_regime in ["BULLISH_TREND", "BULLISH_BREAKOUT"]:
+                setup_score += 15
 
             # Trade Status (Section 21)
             if setup_score >= 80 and market_regime == "BULLISH_BREAKOUT":

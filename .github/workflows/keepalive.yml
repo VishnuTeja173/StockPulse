@@ -1,0 +1,22 @@
+# Keeps the free Render instance awake during NSE hours so alerts, the paper-trade monitor and the
+# 15:15 square-off run on time (Render's free tier sleeps after 15 idle minutes).
+# Set the repository variable API_URL (Settings → Secrets and variables → Actions → Variables),
+# e.g. https://stockpulse-api.onrender.com. Without it the job does nothing.
+name: keep-alive
+
+on:
+  schedule:
+    - cron: "*/10 3-10 * * 1-5"   # every 10 min, 08:30–16:20 IST, Mon–Fri
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /healthz
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then echo "API_URL repository variable not set; skipping."; exit 0; fi
+          curl -fsS --retry 3 --retry-delay 20 --max-time 90 "${API_URL%/}/healthz"

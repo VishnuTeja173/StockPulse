@@ -86,6 +86,11 @@ def ipo_sentiment_refresh(db) -> Dict[str, Any]:
     return {"refreshed": done, "failed": failed}
 
 
+def nse_calendar_sync(db) -> Dict[str, Any]:
+    from app.market import calendar_sync
+    return calendar_sync.sync()
+
+
 def warm_universe_cache(db) -> Dict[str, Any]:
     if not calendar.is_trading_day(calendar.now_ist().date()):
         return {"skipped": "holiday"}
@@ -109,6 +114,9 @@ JOBS: List[Dict[str, Any]] = [
      "description": "Sync live/upcoming IPOs and refresh Buy %"},
     {"id": "ipo_sentiment_refresh", "fn": ipo_sentiment_refresh, "trigger": IntervalTrigger(hours=6),
      "description": "Refresh news/social sentiment for active IPOs"},
+    {"id": "nse_calendar_sync", "fn": nse_calendar_sync,
+     "trigger": CronTrigger(hour=7, minute=0, timezone=IST),
+     "description": "Pull the official NSE holiday list (overrides bundled/tentative dates)"},
     {"id": "warm_universe_cache", "fn": warm_universe_cache,
      "trigger": CronTrigger(day_of_week="mon-fri", hour=9, minute=0, timezone=IST),
      "description": "Pre-load NIFTY 200 quotes before the open"},
@@ -169,6 +177,12 @@ def start_scheduler() -> AsyncIOScheduler:
     _scheduler = sched
     log.info("scheduler started with %d jobs", len(JOBS))
     return sched
+
+
+def run_soon(name: str) -> None:
+    """Queue a one-off run of a job on the scheduler's thread pool (no-op if it isn't running)."""
+    if _scheduler is not None:
+        _scheduler.add_job(run_job, args=[name], id=f"{name}_once", replace_existing=True)
 
 
 def shutdown_scheduler() -> None:

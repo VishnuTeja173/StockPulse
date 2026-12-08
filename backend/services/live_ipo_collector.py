@@ -232,7 +232,6 @@ def fetch_nse_current_and_upcoming_ipos(timeout: int = 8) -> List[Dict[str, Any]
 
                 p_low, p_high = parse_price_band(item.get("issuePrice") or item.get("priceRange"))
                 sub_total = parse_number(item.get("noOfTime") or item.get("totalSubscription"))
-                issue_size_shares = parse_number(item.get("issueSize"))
                 # NSE sometimes reports issueSize in shares; only treat as Cr if < 500000 and labeled or reasonable
                 issue_size_cr = parse_number(item.get("issueSizeCr"))
 

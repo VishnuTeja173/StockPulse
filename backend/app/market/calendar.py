@@ -18,20 +18,50 @@ def parse_hhmm(value: str) -> time:
     return time(int(hours), int(minutes))
 
 
+# Written by app.market.calendar_sync from NSE's holiday API; overrides the bundled holidays per year.
+SYNC_FILE = DATA_DIR / "nse_calendar_synced.json"
+
+
+def _read_json(path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        return {}
+
+
 @lru_cache
 def _calendar() -> dict:
-    try:
-        return json.loads(CALENDAR_FILE.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return {"years": {}}
+    bundled = _read_json(CALENDAR_FILE) or {"years": {}}
+    years = {y: dict(v) for y, v in bundled.get("years", {}).items()}
+    synced = _read_json(SYNC_FILE)
+    for year, entry in synced.get("years", {}).items():
+        merged = dict(years.get(year, {}))
+        merged["holidays"] = dict(entry.get("holidays", {}))
+        merged["source"] = synced.get("source", "NSE holiday-master API")
+        merged["synced_at"] = synced.get("synced_at")
+        merged["status"] = "official"
+        years[year] = merged
+    return {**bundled, "years": years}
+
+
+def reload() -> None:
+    _calendar.cache_clear()
 
 
 def _year(day: date) -> dict:
     return _calendar().get("years", {}).get(str(day.year), {})
 
 
+def year_status(day: date) -> str:
+    """'official' (NSE circular or API), 'tentative' (published estimates) or 'missing' (weekends only)."""
+    entry = _year(day)
+    if not entry:
+        return "missing"
+    return entry.get("status", "official")
+
+
 def is_year_verified(day: date) -> bool:
-    return bool(_year(day))
+    return year_status(day) == "official"
 
 
 def holiday_name(day: date) -> Optional[str]:
@@ -130,4 +160,5 @@ def market_status(at: Optional[datetime] = None) -> Dict[str, object]:
         "session_close": bounds.close.strftime("%H:%M") if bounds else None,
         "next_trading_day": next_trading_day(day).isoformat(),
         "calendar_verified": is_year_verified(day),
+        "calendar_status": year_status(day),
     }

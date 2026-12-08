@@ -7,7 +7,7 @@
 from dataclasses import dataclass, asdict
 from typing import Dict, Any, List, Optional
 from .features_pre_listing import PreListingFeatures
-from .similar_ipo_engine import SimilarIpoSummary, SimilarIpoEngine
+from .similar_ipo_engine import SimilarIpoSummary
 
 
 @dataclass
@@ -92,7 +92,7 @@ class IpoMomentumEngine:
                 struct_score += 10.0
             elif f.ofs_pct and f.ofs_pct >= 90.0:
                 struct_score -= 25.0
-                neg_factors.append(f"- 100% Offer For Sale (OFS), zero new capital entering company")
+                neg_factors.append("- 100% Offer For Sale (OFS), zero new capital entering company")
 
         if f.issue_size_cr > 0:
             # Compact issue sizes (₹300 - 1,500 Cr) tend to have higher scarcity value

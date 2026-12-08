@@ -12,7 +12,7 @@ export default function SessionBanner() {
         {data.entry.allowed ? "Entry window open" : data.entry.reason}</span>
       <span className="text-xs text-gray-300">NSE {m.state.replace("_", " ").toLowerCase()}{m.holiday ? ` (${m.holiday})` : ""}</span>
       {data.window && <span className="text-xs text-gray-300">Entries {data.window.no_entries_before}–{data.window.no_entries_after} · flat by {data.window.flat_by} IST</span>}
-      {!m.calendar_verified && <Badge tone="warn">holiday calendar unverified</Badge>}
+      {!m.calendar_verified && <Badge tone="warn">{m.calendar_status === "tentative" ? "holiday calendar tentative" : "holiday calendar unverified"}</Badge>}
       <Badge tone="info" className="ml-auto">Paper trading only</Badge>
     </Notice>
   )

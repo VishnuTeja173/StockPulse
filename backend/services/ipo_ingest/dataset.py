@@ -58,7 +58,6 @@ def ingest_full_ipo_universe(db: Session, force_refresh: bool = False) -> Dict[s
 
     for _, row in df.iterrows():
         comp_name = str(row["company"]).strip()
-        rec_id = str(row["record_id"]).strip()
         sec = str(row["sector"]).strip() if pd.notna(row.get("sector")) else "Diversified"
         ind = str(row["industry"]).strip() if pd.notna(row.get("industry")) else "General"
 

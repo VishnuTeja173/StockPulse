@@ -1,4 +1,6 @@
 """Application settings, read once from the environment (and backend/.env)."""
+import os
+import secrets
 from functools import lru_cache
 from pathlib import Path
 from typing import List
@@ -9,6 +11,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = BACKEND_DIR / "data"
 DEV_JWT_SECRET = "dev-only-insecure-secret-change-me"
+# Environment variables that cloud hosts set on every instance.
+HOST_MARKERS = ("RENDER", "RENDER_SERVICE_ID", "VERCEL", "FLY_APP_NAME", "SPACE_ID", "K_SERVICE", "DYNO")
+_EPHEMERAL_SECRET = secrets.token_urlsafe(48)
 
 
 class Settings(BaseSettings):
@@ -39,8 +44,16 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.cors_allowed_origins.split(",") if o.strip()]
 
     @property
+    def is_hosted(self) -> bool:
+        return any(os.environ.get(name) for name in HOST_MARKERS)
+
+    @property
     def effective_jwt_secret(self) -> str:
-        return self.jwt_secret_key or DEV_JWT_SECRET
+        """The configured secret; on a cloud host without one, a per-process random secret (sessions
+        end on restart) rather than the public development key, which would let anyone forge tokens."""
+        if self.jwt_secret_key:
+            return self.jwt_secret_key
+        return _EPHEMERAL_SECRET if self.is_hosted else DEV_JWT_SECRET
 
     def validate_for_startup(self) -> None:
         """Fail fast on unsafe production configuration."""

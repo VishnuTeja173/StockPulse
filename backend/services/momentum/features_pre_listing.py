@@ -6,7 +6,6 @@
 
 from dataclasses import dataclass, asdict
 from typing import Dict, Any, Optional
-import math
 
 
 @dataclass

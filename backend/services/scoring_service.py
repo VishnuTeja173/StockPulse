@@ -4,10 +4,10 @@
 # ──────────────────────────────────────────────────────────────────────
 
 from datetime import datetime
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any
 from sqlalchemy.orm import Session
 from models_ipo import (
-    IpoCompany, IpoDetail, IncomeStatement, BalanceSheet,
+    IpoCompany, IncomeStatement, BalanceSheet,
     CashFlowStatement, Shareholding, IpoScore, ScoreHistory
 )
 from services.financial_engine import (

@@ -1,10 +1,14 @@
 {
-  "_note": "NSE equity-segment trading holidays and special sessions (IST). Add each year from the official NSE circular (Market Timings & Holidays). Years missing here fall back to weekends-only and are reported as unverified.",
-  "session": {"open": "09:15", "close": "15:30"},
+  "_note": "NSE equity-segment trading holidays and special sessions (IST). The scheduler's nse_calendar_sync job pulls the official list from NSE's holiday API (data/nse_calendar_synced.json, not committed) and that overrides the holidays here. Years marked status=tentative come from published estimates and are shown as unverified; replace them from the NSE circular. Muhurat timings are not in the API: set them here when NSE announces them.",
+  "session": {
+    "open": "09:15",
+    "close": "15:30"
+  },
   "years": {
     "2026": {
-      "source": "NSE equity trading holiday list for 2026 (circular NSE/CMTR/71775, Dec 2025)",
+      "source": "NSE equity trading holiday list for 2026 (circular NSE/CMTR/71775, Dec 2025; NSE holiday API, Dec 2026)",
       "holidays": {
+        "2026-01-15": "Municipal Corporation Election - Maharashtra",
         "2026-01-26": "Republic Day",
         "2026-03-03": "Holi",
         "2026-03-26": "Shri Ram Navami",
@@ -22,7 +26,36 @@
         "2026-12-25": "Christmas"
       },
       "special_sessions": {
-        "2026-11-08": {"name": "Muhurat Trading (Diwali Laxmi Pujan)", "open": "18:00", "close": "19:00", "timings_confirmed": false}
+        "2026-11-08": {
+          "name": "Muhurat Trading (Diwali Laxmi Pujan)",
+          "open": "18:00",
+          "close": "19:00",
+          "timings_confirmed": false
+        }
+      }
+    },
+    "2027": {
+      "status": "tentative",
+      "source": "Published estimates (Dec 2026); NSE's 2027 circular was not yet out. Moon-dependent dates may move by a day.",
+      "holidays": {
+        "2027-01-26": "Republic Day",
+        "2027-03-10": "Id-ul-Fitr (Ramzan Eid)",
+        "2027-03-22": "Holi",
+        "2027-03-26": "Good Friday",
+        "2027-04-14": "Dr. Baba Saheb Ambedkar Jayanti",
+        "2027-04-15": "Shri Ram Navami",
+        "2027-04-19": "Shri Mahavir Jayanti",
+        "2027-05-17": "Bakri Id",
+        "2027-06-16": "Muharram",
+        "2027-10-29": "Diwali Laxmi Pujan"
+      },
+      "special_sessions": {
+        "2027-10-29": {
+          "name": "Muhurat Trading (Diwali Laxmi Pujan)",
+          "open": "18:00",
+          "close": "19:00",
+          "timings_confirmed": false
+        }
       }
     }
   }

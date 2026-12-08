@@ -4,13 +4,10 @@
 # ──────────────────────────────────────────────────────────────────────
 
 import os
-import json
 import pandas as pd
-from datetime import datetime, date
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, Optional
 
 from services.scoring.final_score import compute_all_ipo_scores, MODEL_VERSION
-from services.scoring.base import get_scoring_config
 
 
 DATASET_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "ipo_dataset")
@@ -188,9 +185,6 @@ class IpoEvidenceResearchModel:
         if pat_fy1 and pat_fy3 and pat_fy1 > 0:
             pat_cagr = round(((pat_fy3 / pat_fy1) ** (1 / 2) - 1) * 100, 2)
 
-        has_audited_fin = rev_fy3 is not None
-        has_cf_data = cfo_fy3 is not None
-        has_sh_data = promoter_holding is not None
 
         # Compute scores with deterministic engine
         score_res = compute_all_ipo_scores(
@@ -366,7 +360,7 @@ class IpoEvidenceResearchModel:
                     "calculation_engine_version": "v1.0",
                     "scoring_model_version": MODEL_VERSION
                 })
-            except Exception as e:
+            except Exception:
                 # Retain record with error logging
                 updated_rows.append({
                     "record_id": record_id,

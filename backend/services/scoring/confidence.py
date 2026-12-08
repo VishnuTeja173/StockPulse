@@ -2,7 +2,7 @@
 # Scoring Engine – Confidence Score (0–100, Higher = More Confidence)
 # ──────────────────────────────────────────────────────────────────────
 
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any
 from services.scoring.base import (
     get_scoring_config,
     calculate_weighted_score

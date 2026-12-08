@@ -34,12 +34,19 @@ async def lifespan(app: FastAPI):
 
     settings = get_settings()
     settings.validate_for_startup()
+    if settings.is_hosted and not settings.jwt_secret_key:
+        log.warning("JWT_SECRET_KEY is not set on this host: using a random per-process secret, so users are "
+                    "logged out on every restart. Set JWT_SECRET_KEY (and APP_ENV=production).")
+    if settings.is_hosted and settings.database_url.startswith("sqlite"):
+        log.warning("DATABASE_URL is SQLite on a cloud host: the disk is ephemeral and data is lost on restart. "
+                    "Set DATABASE_URL to a Postgres database.")
     await run_sync(ensure_schema)
     if settings.bootstrap_ipo_data:
         await run_sync(_bootstrap_ipo)
     if settings.scheduler_enabled:
         scheduler.start_scheduler()
         # Catch up on exits missed while the instance was asleep.
+        scheduler.run_soon("nse_calendar_sync")  # in the background: NSE can be slow from cloud hosts
         await run_sync(scheduler.run_job, "square_off")
     app.state.ready = True
     try:

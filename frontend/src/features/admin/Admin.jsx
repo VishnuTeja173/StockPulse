@@ -10,6 +10,12 @@ const Json = ({ value }) => (
   <pre className="max-h-[420px] overflow-auto rounded-xl bg-surface p-3 font-mono text-xs text-gray-300">{JSON.stringify(value, null, 2)}</pre>
 )
 
+const CALENDAR_TONE = { official: "up", tentative: "warn", missing: "down" }
+function CalendarBadge({ status, verified }) {
+  const value = status || (verified ? "official" : "missing")
+  return <Badge tone={CALENDAR_TONE[value] || "neutral"}>{value}</Badge>
+}
+
 function Status() {
   const q = useQuery({ queryKey: ["admin", "status"], queryFn: () => api.get("/api/v1/admin/status"), refetchInterval: 60_000 })
   if (q.isLoading) return <LoadingBlock rows={2} />
@@ -23,7 +29,7 @@ function Status() {
         ["Environment", s.environment], ["Database", s.database], ["Scheduler", flag(s.scheduler_enabled)],
         ["Gemini AI", flag(s.gemini_configured)], ["Web Push", flag(s.push_configured)], ["NSE", s.market.state],
         ["Users", s.counts.users], ["IPO companies", s.counts.ipo_companies], ["Open paper trades", s.counts.open_paper_trades],
-        ["Active alerts", s.counts.active_alerts], ["Calendar verified", flag(s.market.calendar_verified)],
+        ["Active alerts", s.counts.active_alerts], ["NSE calendar", <CalendarBadge key="cal" status={s.market.calendar_status} verified={s.market.calendar_verified} />],
       ]} />
     </Card>
   )

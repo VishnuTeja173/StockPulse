@@ -1,6 +1,5 @@
 import os
 import sys
-import json
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if hasattr(sys.stdout, 'reconfigure'):
@@ -50,7 +49,7 @@ def test_actual_data():
         print(f"  Critical Risk Override: {analysis['critical_risk_override']}")
         
         scores = analysis['scores']
-        print(f"  Scores:")
+        print("  Scores:")
         print(f"    - Final Research Score:     {scores['final_research_score']}")
         print(f"    - Fundamental Quality:      {scores['fundamental_quality']}")
         print(f"    - Business Quality:         {scores['business_quality']}")
@@ -63,7 +62,7 @@ def test_actual_data():
         print(f"    - Investment Setup Score:   {scores['investment_setup_score']}")
 
         metrics = analysis['calculated_metrics']
-        print(f"  Key Financial Ratios:")
+        print("  Key Financial Ratios:")
         print(f"    - Revenue 3Y CAGR:          {metrics['revenue_cagr_3y_pct']}%")
         print(f"    - PAT 3Y CAGR:              {metrics['pat_cagr_3y_pct']}%")
         print(f"    - EBITDA Margin:            {metrics['ebitda_margin_pct']}%")

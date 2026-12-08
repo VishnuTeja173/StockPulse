@@ -34,13 +34,18 @@ Suggested order for one developer: P0 → P1 → P3 → P2 → P4 → P5 → P6 
 | P5 | ✅ | Full rule set with 38 unit tests. The time machine runs about 0.6 s on 60 days of live data. Sessions need full bars only through flat-by; up to 3 interior gaps are filled, because Yahoo routinely drops late bars. |
 | P6 | ✅ | Server-side alert evaluation every 2 min, notification inbox and bell, plan alerts on approve, optional Web Push (`push-sw.js`). |
 | P7 | ✅ | One ingestion pipeline (`app/domains/ipo/ingest.py`) with curated JSON in `data/ipo_curated/`. Sample companies deleted by migration and kept only as a test fixture. Buy % cached. ML tooling is admin-only. |
-| P8 | ✅ | 165 backend tests and 20 frontend page tests. CI in `.github/workflows/ci.yml`. `render.yaml` at the repo root runs migrations in the start command (pre-deploy is paid-only). README rewritten. |
+| P8 | ✅ | 169 backend tests (as of 2026-12-08) and 20 frontend page tests. CI in `.github/workflows/ci.yml`. `render.yaml` at the repo root runs migrations in the start command (pre-deploy is paid-only). README rewritten. |
 
-**Open items**
-- **NSE holidays for 2027** aren't in `data/nse_calendar.json` yet. Until they're added from the NSE circular, 2027 falls back to weekends-only and Admin shows "calendar verified: off".
-- **Special sessions:** confirm the Muhurat session timings each year.
-- **ORB scan:** it still requires gap-free bars and marks charts with gaps as `partial`. It could use the time machine's gap tolerance.
-- **Legacy code:** `services/` and `scripts/` still fail ruff, so CI lints only `app/` and `tests/`.
+**Follow-ups closed (2026-12-08)**
+- **NSE calendar:** the `nse_calendar_sync` job pulls the official list from NSE's holiday API at startup and daily at 07:00 IST, overriding the bundled dates per year (`data/nse_calendar_synced.json`, not committed). That sync also added the 15 Jan 2026 Maharashtra municipal-election holiday, which the bundled file lacked. 2027 is bundled as **tentative** from published estimates, because NSE's circular wasn't out yet; the API replaces it once NSE publishes. Each year is reported as `official`, `tentative` or `missing` in `/market/status` and on Admin.
+- **ORB scan:** reuses the time machine's tolerance (`MAX_GAP_BARS` = 3). The opening range must be complete and the latest bar present; interior gaps become flat bars at the previous close, and results report `gaps_filled`.
+- **Lint:** all of `backend/` passes ruff, and CI runs `ruff check .`.
+- **Hosting safety:** on a cloud host with no `JWT_SECRET_KEY`, tokens are signed with a random per-process secret instead of the public development key. Startup warns about that and about SQLite on an ephemeral disk.
+- **Free-tier sleep:** `.github/workflows/keepalive.yml` pings `/healthz` every 10 min during NSE hours once the `API_URL` repository variable is set.
+
+**Still manual**
+- **Muhurat timings** aren't in NSE's API. Set them in `data/nse_calendar.json` when NSE's Diwali circular comes out (2027: 29 Oct, `timings_confirmed: false` until then).
+- **Render's free Postgres** expires after 30 days. To keep data, point `DATABASE_URL` at a non-expiring free Postgres such as Neon or Supabase, or upgrade.
 
 ---
 

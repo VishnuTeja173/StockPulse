@@ -22,3 +22,4 @@ _archive/
 *.zip
 backend/data/ipo_dataset/derived/
 .pytest_cache/
+backend/data/nse_calendar_synced.json

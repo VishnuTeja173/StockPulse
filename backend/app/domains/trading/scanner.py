@@ -1,4 +1,4 @@
-"""Scanners: ORB (two-stage, complete bars only), daily setups, and ranked live signals."""
+"""Scanners: ORB (two-stage, trusted charts only; small Yahoo gaps filled), daily setups, and ranked live signals."""
 import threading
 import time as time_module
 from datetime import datetime
@@ -8,6 +8,7 @@ import pandas as pd
 
 from app.core.cache import Cache
 from app.domains.trading import rules, setups
+from app.domains.trading.timemachine import MAX_GAP_BARS
 from app.market import calendar, data_provider, universe
 from app.market.indicators import ema, session_vwap
 
@@ -26,21 +27,54 @@ def _universe(index: str, limit: int, symbols: Optional[List[str]] = None) -> Li
     return members[:limit]
 
 
-def _complete(bars: pd.DataFrame, now: datetime, bar_minutes: int = 5) -> bool:
-    """Every bar from the open to the latest completed bar is present (no gaps)."""
-    if bars.empty:
-        return False
+def _slot(t, bar_minutes: int = 5) -> int:
     open_t = calendar.DEFAULT_OPEN
-    expected_last = int(((now.hour * 60 + now.minute) - (open_t.hour * 60 + open_t.minute)) // bar_minutes) - 1
-    slots = [((t.hour * 60 + t.minute) - (open_t.hour * 60 + open_t.minute)) // bar_minutes for t in bars.index.time]
-    return slots == list(range(len(slots))) and slots[-1] >= min(expected_last, 74)
+    return ((t.hour * 60 + t.minute) - (open_t.hour * 60 + open_t.minute)) // bar_minutes
+
+
+def _fill_gaps(bars: pd.DataFrame, now: datetime, range_minutes: int = 15,
+               bar_minutes: int = 5) -> Optional[pd.DataFrame]:
+    """The session's bars with small Yahoo gaps filled, or None if the chart can't be trusted.
+
+    Usable when the opening range is complete, the latest completed bar is present (the data is
+    fresh) and at most MAX_GAP_BARS bars in between are missing. Missing bars become flat bars at
+    the previous close with zero volume, so they can never create a breakout on their own."""
+    if bars.empty:
+        return None
+    expected_last = min(int(_slot(now.time(), bar_minutes)) - 1, 74)
+    slots = [_slot(t, bar_minutes) for t in bars.index.time]
+    or_bars = range_minutes // bar_minutes
+    if slots[0] != 0 or slots[-1] < expected_last or len(set(slots)) != len(slots):
+        return None
+    if set(range(or_bars)) - set(slots):
+        return None
+    missing = sorted(set(range(slots[-1] + 1)) - set(slots))
+    if len(missing) > MAX_GAP_BARS:
+        return None
+    if not missing:
+        return bars
+    rows = []
+    by_slot = dict(zip(slots, bars.itertuples()))
+    day = bars.index[0]
+    for i in range(slots[-1] + 1):
+        if i in by_slot:
+            row = by_slot[i]
+            rows.append((row.Index, row.Open, row.High, row.Low, row.Close, row.Volume))
+        else:
+            prev_close = rows[-1][4]
+            ts = day + pd.Timedelta(minutes=bar_minutes * i)
+            rows.append((ts, prev_close, prev_close, prev_close, prev_close, 0.0))
+    filled = pd.DataFrame([r[1:] for r in rows], index=pd.DatetimeIndex([r[0] for r in rows]),
+                          columns=["Open", "High", "Low", "Close", "Volume"])
+    filled.attrs["gaps_filled"] = len(missing)
+    return filled
 
 
 def scan_orb(index: str = universe.DEFAULT_INDEX, limit: int = 200, symbols: Optional[List[str]] = None,
              settings: Optional[rules.RiskSettings] = None, now: Optional[datetime] = None,
              range_minutes: int = 15, stop_rule: str = "or_mid", target_r: float = 2.0) -> Dict[str, Any]:
     """Stage 1: one batched 5-minute download, screen on last close vs the opening-range high.
-    Stage 2: confirm with the full bar set (only complete charts count), most traded first."""
+    Stage 2: confirm with the full bar set (charts with stale data or big gaps are skipped), most traded first."""
     settings = settings or rules.RiskSettings()
     now = calendar.as_ist(now or calendar.now_ist())
     window = settings.window()
@@ -76,20 +110,25 @@ def scan_orb(index: str = universe.DEFAULT_INDEX, limit: int = 200, symbols: Opt
             traded_value = float((done.Close * done.Volume).sum())
             stage1.append((traded_value, symbol, done))
     stage1.sort(reverse=True)
-    matches, watching, incomplete = [], [], 0
+    matches, watching, incomplete, gap_filled = [], [], 0, 0
     for _, symbol, done in stage1:
-        if not _complete(done, now):
+        chart = _fill_gaps(done, now, range_minutes)
+        if chart is None:
             incomplete += 1
             continue
-        result = setups.evaluate_intraday_setup(done, now, symbol=symbol, range_minutes=range_minutes,
+        gaps = chart.attrs.get("gaps_filled", 0)
+        gap_filled += bool(gaps)
+        result = setups.evaluate_intraday_setup(chart, now, symbol=symbol, range_minutes=range_minutes,
                                                 stop_rule=stop_rule, target_r=target_r,
                                                 min_volume_x=settings.min_volume_x, window=window)
         result.pop("candles", None)
+        if gaps:
+            result["gaps_filled"] = gaps
         (matches if result["status"] == "TRIGGERED" else watching).append(result)
     matches.sort(key=lambda r: (not r.get("actionable"), r.get("entry_time") or ""))
     partial = bool(errors) or incomplete > 0
     return {**base, "refused": False, "symbols_scanned": len(candidates), "stage1_candidates": len(stage1),
-            "incomplete_charts": incomplete, "partial": partial,
+            "incomplete_charts": incomplete, "gap_filled_charts": gap_filled, "partial": partial,
             "data_status": "partial" if partial else "complete",
             "matches": matches, "watching": watching[:20], "errors": errors[:50]}
 

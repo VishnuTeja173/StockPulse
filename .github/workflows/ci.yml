@@ -26,7 +26,7 @@ jobs:
             backend/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - name: Lint
-        run: ruff check app tests
+        run: ruff check .
       - name: Migrations apply to an empty database
         run: python -m app.db.migrate
         env:

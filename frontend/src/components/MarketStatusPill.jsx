@@ -14,7 +14,7 @@ export default function MarketStatusPill() {
   if (!data) return null
   const open = data.state === "OPEN"
   return (
-    <span title={data.holiday || (data.calendar_verified ? "" : "Holiday calendar not yet published for this year")}
+    <span title={data.holiday || (data.calendar_verified ? "" : data.calendar_status === "tentative" ? "Holiday calendar is tentative until NSE publishes this year's list" : "Holiday calendar not yet published for this year")}
       className={cx("hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs sm:inline-flex",
         open ? "border-up/30 bg-up/10 text-up" : "border-border bg-surface text-muted")}>
       <span className={cx("h-1.5 w-1.5 rounded-full", open ? "animate-pulse bg-up" : "bg-muted")} />
