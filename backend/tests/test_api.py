@@ -229,3 +229,41 @@ def test_sample_ipo_fixture_is_hidden_from_the_app(client, user):
     listed = client.get("/api/ipo/companies?search=NexaTech", headers=user).json()
     assert listed["total"] == 0
     assert client.get("/api/ipo/stats", headers=user).json()["total_companies"] == 0
+
+
+def test_ipo_bootstrap_runs_in_background_and_is_recorded(monkeypatch):
+    """Startup must not wait for the IPO load; a completed load is recorded and not repeated."""
+    import threading
+
+    import app.main as main_module
+    import models
+    from app.db.session import SessionLocal
+    from app.domains.ipo import ingest
+
+    started = threading.Event()
+    release = threading.Event()
+
+    def slow_load(db):
+        started.set()
+        release.wait(5)
+        return {"companies": 0}
+
+    monkeypatch.setattr(ingest, "bootstrap_ipo_data", slow_load)
+    db = SessionLocal()
+    db.query(models.JobRun).filter_by(name=ingest.BOOTSTRAP_JOB).delete()
+    db.commit()
+
+    main_module._start_ipo_bootstrap()          # returns immediately
+    assert started.wait(5)
+    assert not ingest.bootstrap_done(db)
+    release.set()
+    for _ in range(50):
+        db.expire_all()
+        if ingest.bootstrap_done(db):
+            break
+        threading.Event().wait(0.1)
+    assert ingest.bootstrap_done(db)
+    started.clear()
+    main_module._start_ipo_bootstrap()          # already done: no new run
+    assert not started.wait(0.3)
+    db.close()

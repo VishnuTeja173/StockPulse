@@ -1,5 +1,6 @@
 """StockPulse API application factory."""
 import logging
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -15,15 +16,20 @@ log = logging.getLogger("stockpulse")
 VERSION = "3.0.0"
 
 
-def _bootstrap_ipo() -> None:
-    from app.domains.ipo.ingest import bootstrap_ipo_data
+def _start_ipo_bootstrap() -> None:
+    """Load the IPO universe in a background thread unless a previous load completed."""
+    from app.domains.ipo.ingest import BOOTSTRAP_JOB, bootstrap_done, bootstrap_ipo_data
+    from app.jobs.scheduler import run_job
+
     db = SessionLocal()
     try:
-        log.info("IPO bootstrap: %s", bootstrap_ipo_data(db))
-    except Exception:  # noqa: BLE001 - never block startup on optional data
-        log.exception("IPO bootstrap failed")
+        if bootstrap_done(db):
+            return
     finally:
         db.close()
+    log.info("IPO bootstrap: starting in the background")
+    threading.Thread(target=run_job, args=(BOOTSTRAP_JOB, bootstrap_ipo_data), name="ipo-bootstrap",
+                     daemon=True).start()
 
 
 @asynccontextmanager
@@ -42,7 +48,7 @@ async def lifespan(app: FastAPI):
                     "Set DATABASE_URL to a Postgres database.")
     await run_sync(ensure_schema)
     if settings.bootstrap_ipo_data:
-        await run_sync(_bootstrap_ipo)
+        await run_sync(_start_ipo_bootstrap)
     if settings.scheduler_enabled:
         scheduler.start_scheduler()
         # Catch up on exits missed while the instance was asleep.

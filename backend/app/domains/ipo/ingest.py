@@ -46,12 +46,26 @@ def sync_live(db: Session, analyze_top: int = 15, timeout: int = 8) -> Dict[str,
     return out
 
 
+BOOTSTRAP_JOB = "ipo_bootstrap"
+
+
+def bootstrap_done(db: Session) -> bool:
+    """The first full load finished once (recorded as an OK `ipo_bootstrap` job run)."""
+    import models
+    return db.query(models.JobRun.id).filter_by(name=BOOTSTRAP_JOB, status="OK").first() is not None
+
+
 def bootstrap_ipo_data(db: Session) -> Dict[str, Any]:
-    """Startup hook: load the universe only when the table is empty (fresh database)."""
-    if db.query(IpoCompany.id).first() is not None:
-        return {"status": "skipped", "reason": "already populated"}
+    """Load the IPO universe once on a fresh database.
+
+    The loaders upsert, so a load cut off part-way (a restart, a host timeout) simply resumes on the
+    next start. It runs in the background: against a remote Postgres it is tens of thousands of
+    round trips and must never hold up the API's startup."""
     from services.live_ipo_collector import sync_live_running_ipos
 
     out = sync_universe(db)
     _step("live_sync", lambda: sync_live_running_ipos(db, timeout=3), out)
-    return out
+    failed = [k for k, v in out.items() if k != "live_sync" and isinstance(v, dict) and v.get("status") == "error"]
+    if failed:
+        raise RuntimeError(f"IPO bootstrap steps failed: {failed}")
+    return {"companies": db.query(IpoCompany.id).count(), "steps": list(out)}
