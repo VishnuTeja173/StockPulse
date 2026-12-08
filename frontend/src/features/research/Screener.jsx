@@ -12,14 +12,14 @@ const MA_CHOICES = [5, 10, 20, 50, 100, 200]
 export default function Screener() {
   const navigate = useNavigate()
   const indexes = useQuery({ queryKey: ["indexes"], queryFn: () => api.get("/indexes"), staleTime: 3600_000 })
-  const [form, setForm] = useState({ mas: [20, 50, 200], tolerance: 5, priceTolerance: 5, minPrice: 50, indexes: ["NIFTY 200"] })
+  const [form, setForm] = useState({ mas: [20, 50, 200], tolerance: 5, priceTolerance: "", minPrice: 0, indexes: ["ALL"] })
   const [params, setParams] = useState(null)
   const [force, setForce] = useState(false)
 
   const results = useQuery({
     queryKey: ["screener", params, force],
     queryFn: () => api.get("/screener/ma-convergence", {
-      mas: params.mas, tolerance_pct: params.tolerance / 100, price_tolerance: params.priceTolerance / 100,
+      mas: params.mas, tolerance_pct: params.tolerance / 100, price_tolerance: params.priceTolerance ? params.priceTolerance / 100 : undefined,
       min_price: params.minPrice, indexes: params.indexes, force: force || undefined,
     }),
     enabled: Boolean(params),
@@ -34,7 +34,7 @@ export default function Screener() {
   return (
     <>
       <PageHeader eyebrow="Research" title="MA convergence screener"
-        subtitle="Stocks whose moving averages have bunched together with price sitting on them — often a coiled spring before a trend move." />
+        subtitle="Stocks whose moving averages have bunched together (spread = highest MA vs lowest MA). Bunched averages often come before a trend move." />
       <Card className="mb-6">
         <CardHeader icon={Activity} title="Filters" />
         <div className="grid gap-4 lg:grid-cols-2">
@@ -49,16 +49,16 @@ export default function Screener() {
           </Field>
           <Field label="Universe">
             <div className="flex flex-wrap gap-1.5">
-              {Object.keys(indexes.data?.indexes || {}).map((name) => (
+              {["ALL", ...Object.keys(indexes.data?.indexes || {})].map((name) => (
                 <button key={name} type="button" onClick={() => toggle("indexes", name)}
                   className={cx("rounded-lg border px-2.5 py-1.5 text-xs",
-                    form.indexes.includes(name) ? "border-accent/50 bg-accent/10 text-accent" : "border-border text-muted")}>{name}</button>
+                    form.indexes.includes(name) ? "border-accent/50 bg-accent/10 text-accent" : "border-border text-muted")}>{name === "ALL" ? "All stocks" : name}</button>
               ))}
             </div>
           </Field>
           <div className="grid grid-cols-3 gap-3 lg:col-span-2">
             <Field label="Max MA spread (%)"><Input type="number" min="0.5" max="50" step="0.5" value={form.tolerance} onChange={(e) => setForm({ ...form, tolerance: Number(e.target.value) })} /></Field>
-            <Field label="Max price distance (%)"><Input type="number" min="0.5" max="50" step="0.5" value={form.priceTolerance} onChange={(e) => setForm({ ...form, priceTolerance: Number(e.target.value) })} /></Field>
+            <Field label="Max price distance (%), optional"><Input type="number" min="0.5" max="50" step="0.5" placeholder="Any" value={form.priceTolerance} onChange={(e) => setForm({ ...form, priceTolerance: e.target.value === "" ? "" : Number(e.target.value) })} /></Field>
             <Field label="Min price (₹)"><Input type="number" min="0" step="10" value={form.minPrice} onChange={(e) => setForm({ ...form, minPrice: Number(e.target.value) })} /></Field>
           </div>
         </div>

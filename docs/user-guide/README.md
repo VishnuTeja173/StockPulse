@@ -272,11 +272,11 @@ Each stock page has:
 
 ![Screener](img/14-screener.png)
 
-The screener finds stocks whose moving averages have **bunched together with the price sitting on them**. That's often a "coiled spring" before a trend move.
+The screener finds stocks whose moving averages have **bunched together**. That's often a "coiled spring" before a trend move. The spread is the gap between the highest and the lowest of the chosen averages, as a percentage of the lowest.
 
-1. Choose the averages (for example MA20, MA50 and MA200) and a universe, such as NIFTY 200.
-2. Set the maximum spread between the averages and the maximum distance of the price from them.
-3. Click **Run screener**. The first run downloads history and takes up to a minute; results are cached for 15 minutes.
+1. Choose the averages and a universe. The defaults are MA20, MA50 and MA200 over **All stocks** (about 500 NSE stocks); you can narrow it to an index such as NIFTY 50.
+2. Set the maximum spread between the averages (default 5%). If you also want the price sitting on the averages, fill in **Max price distance**; leave it empty to skip that check.
+3. Click **Run screener**. The first run downloads history and takes up to a minute; results are cached for 15 minutes. Results are sorted tightest first, and clicking a row opens the stock.
 
 ### IPOs
 

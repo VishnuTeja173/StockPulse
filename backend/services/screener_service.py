@@ -8,7 +8,12 @@ from app.market import universe
 from app.market.data_provider import batch_daily_closes
 
 
+ALL_STOCKS = "ALL"
+
+
 def _symbols_for(indexes: Optional[List[str]]) -> List[str]:
+    if indexes and ALL_STOCKS in indexes:
+        return universe.all_symbols()
     if indexes:
         chosen: Dict[str, None] = {}
         for name in indexes:
@@ -33,13 +38,14 @@ def _close_panel(symbols: List[str], period: str, force_refresh: bool) -> pd.Dat
 def run_ma_convergence_screener(
     ma_periods: List[int],
     tolerance_pct: float = 0.05,
-    price_tolerance_pct: float = 0.05,
+    price_tolerance_pct: Optional[float] = None,
     min_price: float = 50.0,
     force_refresh: bool = False,
     indexes: Optional[List[str]] = None,
 ) -> List[Dict]:
-    """Stocks whose chosen moving averages sit within `tolerance_pct` of each other and whose
-    price is within `price_tolerance_pct` of their average."""
+    """Stocks whose chosen moving averages sit within `tolerance_pct` of each other (spread =
+    (highest MA - lowest MA) / lowest MA). With `price_tolerance_pct`, the price must also be within
+    that distance of the MAs; None skips the price check."""
     if not ma_periods or len(ma_periods) < 2:
         raise ValueError("At least two moving averages must be provided.")
     periods = sorted(set(int(p) for p in ma_periods))
@@ -67,8 +73,10 @@ def run_ma_convergence_screener(
         avg = sum(ma_values.values()) / len(ma_values)
         spread = (hi - lo) / lo
         price_diff = (price - avg) / avg
-        if spread <= tolerance_pct and abs(price_diff) <= price_tolerance_pct \
-                and lo * (1 - price_tolerance_pct) <= price <= hi * (1 + price_tolerance_pct):
+        near_price = price_tolerance_pct is None or (
+            abs(price_diff) <= price_tolerance_pct
+            and lo * (1 - price_tolerance_pct) <= price <= hi * (1 + price_tolerance_pct))
+        if spread <= tolerance_pct and near_price:
             results.append({
                 "symbol": symbol,
                 "company_name": universe.company_name(symbol),

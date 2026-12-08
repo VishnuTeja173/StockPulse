@@ -7,7 +7,7 @@ from app.core.errors import AppError
 from app.core.security import get_current_user
 from app.market import universe
 from app.market.data_provider import run_sync
-from services.screener_service import run_ma_convergence_screener
+from services.screener_service import ALL_STOCKS, run_ma_convergence_screener
 
 router = APIRouter(tags=["screener"], dependencies=[Depends(get_current_user)])
 
@@ -17,11 +17,11 @@ async def ma_convergence(
     mas: List[int] = Query([20, 50, 200]),
     force: bool = False,
     tolerance_pct: float = Query(0.05, gt=0, le=0.5, description="Max spread between the MAs (0.05 = 5%)"),
-    price_tolerance: float = Query(0.05, gt=0, le=0.5, description="Max distance of price from the MA average"),
-    min_price: float = Query(50.0, ge=0),
+    price_tolerance: Optional[float] = Query(None, gt=0, le=0.5, description="Max distance of price from the MA average; omit to skip"),
+    min_price: float = Query(0.0, ge=0),
     indexes: Optional[List[str]] = Query(None),
 ):
-    unknown = [i for i in (indexes or []) if i not in universe.indexes()]
+    unknown = [i for i in (indexes or []) if i != ALL_STOCKS and i not in universe.indexes()]
     if unknown:
         raise AppError(f"Unknown index: {', '.join(unknown)}")
     try:
