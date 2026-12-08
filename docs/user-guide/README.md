@@ -1,0 +1,416 @@
+# StockPulse user guide
+
+StockPulse is a personal workspace for the Indian stock market (NSE). It brings together the things you'd otherwise do across five tabs and a spreadsheet:
+
+- tracking your portfolio;
+- watching stocks and setting alerts;
+- researching companies and IPOs;
+- practising intraday trades with **paper money**.
+
+**Open it:** https://stock-pulse-green.vercel.app
+
+> **Important:** StockPulse is for research and practice. Trading is **paper only**: no real orders are ever placed. Prices come from Yahoo Finance and can be a few minutes late. Nothing in the app is investment advice; always confirm with your broker before you act.
+
+The screenshots use a demo account with sample data.
+
+---
+
+## Contents
+
+1. [Getting started](#1-getting-started)
+2. [Finding your way around](#2-finding-your-way-around)
+3. [Home: the daily dashboard](#3-home-the-daily-dashboard)
+4. [Invest: portfolio, watchlist and alerts](#4-invest-portfolio-watchlist-and-alerts)
+5. [Trade: practise intraday trading with paper money](#5-trade-practise-intraday-trading-with-paper-money)
+6. [Research: stocks, screener and IPOs](#6-research-stocks-screener-and-ipos)
+7. [Notifications](#7-notifications)
+8. [Settings](#8-settings)
+9. [Admin (owner only)](#9-admin-owner-only)
+10. [Using it on your phone](#10-using-it-on-your-phone)
+11. [Glossary](#11-glossary)
+12. [FAQ](#12-faq)
+
+---
+
+## 1. Getting started
+
+![Login page](img/01-login.png)
+
+1. Open the app and click **Create an account**. Enter your email and a password of at least 8 characters.
+2. You're signed in straight away, and you stay signed in on that device for 7 days.
+3. Make the app yours in about five minutes:
+   - add your holdings in **Portfolio**;
+   - add a few stocks you follow to **Watchlist**;
+   - create one or two **Alerts**;
+   - check the paper-trading **risk rules** in **Settings** before your first practice trade.
+
+---
+
+## 2. Finding your way around
+
+The sidebar groups everything into four areas:
+
+| Area | What's in it | Use it for |
+|---|---|---|
+| **Home** | Dashboard | A morning overview: market mood plus your holdings |
+| **Invest** | Portfolio, Watchlist, Alerts | Your long-term money |
+| **Trade** | Scanner, Planner, Time Machine, Journal | Practising intraday trades safely |
+| **Research** | Stocks, Screener, IPOs, IPO Momentum | Looking into a company before you decide |
+
+The top bar is always available:
+
+- **Search** (top left): type a symbol or company name and jump straight to that stock's page.
+- **Market status** (top right): open, closed, holiday or weekend, in Indian time.
+- **Bell:** new notifications, with an unread count.
+
+![Symbol search](img/02b-search.png)
+
+---
+
+## 3. Home: the daily dashboard
+
+![Dashboard](img/02-dashboard.png)
+
+**What you see**
+- **NIFTY 50, NIFTY BANK and India VIX**, with today's change.
+- **Market regime:** one word for the market's mood, worked out from NIFTY's trend and VIX:
+  - **STRONG** and **POSITIVE**: a supportive market;
+  - **NEUTRAL**: mixed;
+  - **WEAK** and **STRESSED**: be careful.
+- **Your portfolio totals:** value, invested, profit or loss, and return.
+- **A card for each holding** showing:
+  - live price and P&L;
+  - a short AI read of the latest news;
+  - an action tag (**HOLD**, **CONSIDER BOOKING PROFIT** or **REVIEW POSITION**), sentiment and a risk level;
+  - the headlines behind it (click **8 headlines**).
+
+**Why it helps:** in one minute each morning you know whether the market is calm or nervous, how your money is doing, and which holding has news worth reading.
+
+> The AI summary uses Google Gemini. When Gemini is busy, the card says "AI analysis unavailable" and shows the plain numbers instead. Click **Refresh** later.
+
+---
+
+## 4. Invest: portfolio, watchlist and alerts
+
+### Portfolio
+
+![Portfolio](img/03-portfolio.png)
+
+Every holding at live NSE prices:
+- quantity, average buy price and last traded price (LTP);
+- today's move, current value and profit or loss;
+- **weight**: how much of your portfolio each stock is.
+
+**How to use it**
+- Click **Add holding**, search the stock, and enter the quantity and your average buy price.
+- Use the **pencil** to edit a holding (for example after buying more) and the **bin** to remove it.
+
+![Add a holding](img/03b-add-holding.png)
+
+**Why it helps:**
+- You see your real return without a spreadsheet.
+- The weight column shows when one stock has quietly become too large a part of your money.
+
+### Watchlist
+
+![Watchlist](img/04-watchlist.png)
+
+Stocks you're interested in but don't own yet. Each row shows the price, today's move and the 52-week range, plus **your own note** (for example "wait for a pullback to the 50-day average").
+
+**How to use it**
+- Add a stock with the search box. Click the note to edit it.
+- **MOVING** marks a stock that's making an unusual move today.
+- The **bell** icon creates an alert for that stock, and the **bin** removes it.
+
+**Why it helps:** it keeps your ideas and the reason behind each one in one place, so you remember *why* you were watching a stock.
+
+### Alerts
+
+![Alerts](img/05-alerts.png)
+
+Alerts are checked **on the server every 2 minutes during market hours, even when the app is closed**. When one fires, it appears in your notifications. If you've enabled push, it also arrives on your phone.
+
+| Alert type | Fires when | Example |
+|---|---|---|
+| Price rises above | The price goes over your value | Breakout above a recent high |
+| Price falls below | The price drops under your value | Support breaks |
+| Day move beyond ±% | The stock moves more than X% today, up or down | A big move on the day |
+| Holding P&L reaches % | Your profit or loss on a holding reaches X% | "Consider booking profit at +10%" |
+| Reminder at a time (IST) | That time arrives | "Review open trades at 14:45" |
+| Opening bell (09:15 IST) | The market opens | A daily start-of-day nudge |
+
+**How to use it**
+1. Under **New alert**, pick the type, the stock and the value, and add an optional note.
+2. Turn on **Repeat** if it should fire again later; otherwise it fires once.
+3. Use **Pause** or **Delete** on each row. **Check now** runs the check immediately.
+
+When you approve a paper trade, StockPulse also creates **plan alerts** for its stop, target and 15:15 square-off.
+
+---
+
+## 5. Trade: practise intraday trading with paper money
+
+The Trade area follows a disciplined routine borrowed from professional day traders:
+
+**Scan → Plan → Test the odds → Size → Risk check → Paper order → Journal**
+
+Everything uses the real NSE session:
+- trading runs **09:15–15:30 IST**;
+- new entries are allowed only **between 09:30 and 15:00**;
+- open positions are **closed automatically at 15:15**;
+- prices move in **₹0.05 ticks**.
+
+The banner at the top of each Trade page tells you whether the entry window is open.
+
+### Scanner: find today's candidates
+
+**Live ranking** scores the whole NIFTY 200 on its position against the opening range, VWAP and moving averages, and on volume. While the market is open it refreshes every minute; use **Rescan** to force a fresh scan.
+- **STRONG** names are above all three with good volume; **WEAK** names are below them;
+- the **WHY** column says what triggered the signal.
+
+![Scanner: live ranking](img/07-scanner-live.png)
+
+**ORB breakouts** finds stocks whose first completed 5-minute close broke above the **opening range** (the high of the first 15 minutes). That's the classic "opening-range breakout" setup. Each row shows the planned entry, stop and target.
+
+![Scanner: ORB breakouts](img/08-scanner-orb.png)
+
+**Daily setups** scans daily charts for:
+- a **20-day closing-high breakout**;
+- a **bull flag**;
+- a stock that **reclaimed its 20-day average**;
+- **oversold** stocks (RSI under 30) and **oversold bounces**.
+
+Very cheap or illiquid stocks are filtered out.
+
+![Scanner: daily setups](img/08b-scanner-daily.png)
+
+Click any row to open it in the Planner.
+
+### Planner: turn an idea into a plan
+
+![Planner](img/09-planner.png)
+
+1. Pick a stock, then choose:
+   - the **setup**: opening-range breakout, or a break of your own price level;
+   - the **opening range**: 5 to 60 minutes;
+   - the **target**: in multiples of your risk, for example 2R;
+   - the **stop rule**: opening-range midpoint, opening-range low, percent under entry, ATR multiple, or your own price.
+2. Click **Analyze**. You'll see:
+   - **The chart:** entry, stop and target lines, the opening-range high and low, and VWAP.
+   - **The status:** *TRIGGERED* (the setup happened today) or *WATCHING / FORMING*, and whether it's still **actionable** inside the entry window.
+   - **The numbers:** trigger level, entry, stop, target, risk per share and reward-to-risk.
+3. Check the **Size & risk gate** on the right. The share count is the **smallest of four limits**:
+   - your maximum loss per trade;
+   - the maximum position as a percentage of equity;
+   - the maximum order value;
+   - the cash you have free.
+
+   The risk gate then checks every rule in Settings and shows **PASS**, or exactly which rule failed.
+4. Optionally run **Replay 10,000 sessions** (the Time Machine, below).
+5. Add a journal note ("why this trade?") and click **Create paper order**. Approving the order re-checks everything. After that, stops and targets are monitored every minute.
+
+**Why it helps:** the plan, the size and the risk check are decided *before* you enter, so emotion doesn't size the trade. The headlines below the chart flag corporate actions and news.
+
+### Time Machine: test the odds before you trade
+
+![Time Machine](img/10-timemachine.png)
+
+The Time Machine replays your exact plan (entry, stop and target) through **10,000 simulated sessions** built from the stock's last ~60 days of 5-minute bars. It then compares the result with the **break-even win rate** for your reward-to-risk. At 2R you need to win just over 33% of decided trades to break even.
+
+- **The verdict:**
+  - **STRONG TARGET** / **LEANS TARGET**: the target came first clearly / somewhat more often than break-even needs;
+  - **COIN FLIP**: within 5 points of break-even, too close to call;
+  - **LEANS STOP** / **STRONG STOP**: the stop came first more often than you can afford;
+  - **UNDECIDED**: almost nothing reached the stop or the target before 15:15.
+- **Target first / Stop first / Neither:** how often each happened before 15:15.
+- **Price fan:** the likely price path after entry, with the median, the middle 50% and the 5–95% band.
+- **Close at flat-by:** the spread of closing prices at 15:15.
+- **The same rule on past sessions:** what actually happened each day the same ORB rule triggered.
+
+**Why it helps:** it shows whether a setup has historically paid on *this* stock before you risk anything. It replays past behaviour; it isn't a forecast.
+
+### Journal: learn from every trade
+
+![Journal](img/11-journal.png)
+
+Every closed paper trade, with the numbers that tell you whether your approach works:
+
+| Number | What it tells you |
+|---|---|
+| Trades, win rate | How many trades you've taken and how many made money |
+| Avg R, expectancy | Average result in units of risk. Above 0 means the approach makes money over time |
+| Profit factor | Rupees won ÷ rupees lost. Above 1.5 is healthy |
+| Net P&L, max drawdown | Total result and the worst losing streak |
+
+- The **equity curve** shows your paper account trade by trade.
+- **Breakdown** splits results by setup, stop rule, exit reason (TARGET, STOP, FLAT_BY or MANUAL) and entry hour. That's where you find what works for *you*.
+- **Export CSV** downloads everything.
+
+---
+
+## 6. Research: stocks, screener and IPOs
+
+### Stocks
+
+![Stock research](img/12-research.png)
+
+Search any NSE stock (22 indices are covered), or pick one from your watchlist or the most-traded list.
+
+![Stock detail](img/13-stock-detail.png)
+
+Each stock page has:
+- **a price chart** (1 month to 2 years) with EMA 9/21 and 20/50/200-day averages;
+- **technicals:**
+  - RSI (Wilder) and MACD;
+  - volume against the 20-day average;
+  - moving-average alignment, golden or death cross, and Bollinger bands;
+  - pivot levels (S3–R3) and a 0–100 setup score;
+- **an AI technical read** and the **latest headlines**, tagged (results, corporate action and so on);
+- **Watch**, **Alert** and **Plan a trade** buttons to act on what you see.
+
+### Screener: moving-average convergence
+
+![Screener](img/14-screener.png)
+
+The screener finds stocks whose moving averages have **bunched together with the price sitting on them**. That's often a "coiled spring" before a trend move.
+
+1. Choose the averages (for example MA20, MA50 and MA200) and a universe, such as NIFTY 200.
+2. Set the maximum spread between the averages and the maximum distance of the price from them.
+3. Click **Run screener**. The first run downloads history and takes up to a minute; results are cached for 15 minutes.
+
+### IPOs
+
+![IPO list](img/15-ipo-list.png)
+
+Mainboard and SME IPOs from 2024 onwards, with live open and upcoming issues from NSE.
+- Filter by phase (**Open, Upcoming, Listing today, Listed**) or by segment, sort the list, or search by name or sector.
+- **Score** is a fundamentals score; **Research** is the overall label (for example *WATCH* or *NEUTRAL*).
+- **Buy %** is the app's estimated conviction, out of 100.
+
+![IPO detail](img/16-ipo-detail.png)
+
+Click an IPO for the full picture:
+- **Buy % & sentiment:**
+  - estimated buy conviction for **subscribing** and for **buying after listing**;
+  - a suggested maximum allocation of your IPO budget;
+  - news and social sentiment.
+  - Click **Run live analysis** to refresh it with today's price and technicals.
+- **Listing day:** the listing-day decision rules.
+- **Scores:** the breakdown of the fundamentals score.
+- **Financials:** revenue, profit and cash-flow history.
+- **Issue & shareholding:** issue size, fresh issue and offer for sale, subscription, and promoter holding.
+- **Backtest:** how similar past IPOs performed.
+
+Lower-confidence data is flagged in red, and the suggested size is capped.
+
+### IPO Momentum
+
+![IPO momentum](img/17-ipo-momentum.png)
+
+A short-term view of new listings. For IPOs about to list (and the last few that did), it estimates the chance of a **20% / 30% / 40% / 50% gain within 30 days**. The estimate uses subscription quality, issue structure, valuation, the market regime and similar past IPOs. Each card lists the reasons for (green) and against (red).
+
+The **2024 benchmark** tab shows how the model would have scored the 2024 IPOs against what actually happened.
+
+---
+
+## 7. Notifications
+
+![Notifications](img/06-notifications.png)
+
+Fired alerts, paper-trade fills and exits, and triggered setups you're watching all land here, and the bell shows how many are unread. Click a notification to jump to the stock or trade.
+
+---
+
+## 8. Settings
+
+![Settings](img/18-settings.png)
+
+- **Profile:** the display name used on the dashboard.
+- **Paper-trading risk rules:** the limits the risk gate enforces on every paper order:
+
+  | Rule | Default | Meaning |
+  |---|---|---|
+  | Paper account equity | ₹1,00,000 | Your practice account size; sizing uses it |
+  | Max loss per trade | ₹1,000 | The most one trade may lose if the stop is hit |
+  | Max daily loss | ₹3,000 | Stops new entries for the day once reached |
+  | Max entries per day / orders per day | 3 / 10 | Prevents over-trading |
+  | Max position % / cash buffer % | 75% / 10% | Caps any single position and keeps cash free |
+  | Min / max order | ₹500 / ₹75,000 | Order value limits |
+  | Min reward:risk | 1 | Plans below this are refused |
+  | Min trigger volume | 0 (off) | Requires the breakout bar to have above-average volume |
+  | Entry window, flat-by | 09:30–15:00, 15:15 | When entries are allowed and when positions are closed |
+  | Blocked symbols | none | Stocks you never want to trade |
+  | Regime gate | off | Blocks entries when the market regime is STRESSED |
+
+- **Push notifications:** get alerts on this device even when StockPulse is closed. On iPhone, add StockPulse to the home screen first (see section 10).
+- **Password:** change it here.
+
+---
+
+## 9. Admin (owner only)
+
+Visible only to admin accounts.
+
+![Admin: system and jobs](img/19-admin-system.png)
+
+- **System & jobs:**
+  - environment, database, AI and push status;
+  - whether the **NSE holiday calendar** for this year is *official*, *tentative* or *missing*;
+  - every background job (alert checks, trade monitor, 15:15 square-off, IPO sync, calendar sync) with its next and last run. **Run now** runs any of them on demand.
+- **IPO data:** sync the IPO universe and live issues, re-analyse the active slate, and inspect the training dataset and scoring configuration.
+- **Users:** everyone who has registered. **Make admin / Make user** changes a person's role.
+
+![Admin: users](img/20-admin-users.png)
+
+![Admin: IPO data](img/21-admin-ipo.png)
+
+---
+
+## 10. Using it on your phone
+
+StockPulse works in any mobile browser. Open the menu with the ☰ button.
+
+<p>
+  <img src="img/22-mobile-home.png" alt="Mobile dashboard" width="260">
+  &nbsp;&nbsp;
+  <img src="img/23-mobile-menu.png" alt="Mobile menu" width="260">
+</p>
+
+**Install it like an app:** it then opens full-screen and can receive push notifications.
+- **Android (Chrome):** menu ⋮ → **Add to Home screen** (or **Install app**).
+- **iPhone (Safari):** Share → **Add to Home Screen**, then open it from the home screen and enable push in **Settings**.
+
+---
+
+## 11. Glossary
+
+| Term | Meaning |
+|---|---|
+| **ORB (opening-range breakout)** | Buying when the price closes above the high of the first N minutes of the day |
+| **Opening range (OR)** | The high and low of the first 15 minutes (or the length you choose) |
+| **R** | One unit of risk: entry minus stop. A 2R target is twice your risk; −1R means you hit your stop |
+| **Expectancy** | Average result per trade in R. Above 0 means a winning approach over time |
+| **VWAP** | Volume-weighted average price for the day; a common intraday fair-value line |
+| **EMA / MA** | Exponential and simple moving averages of the closing price |
+| **RSI** | Relative Strength Index (0–100). Under 30 is oversold, over 70 overbought |
+| **ATR** | Average True Range: how much a stock typically moves; used for volatility-based stops |
+| **Flat-by / square-off** | Closing all intraday positions before the market closes (15:15 here) |
+| **Market regime** | The overall market mood from NIFTY's trend and India VIX |
+| **GMP** | Grey-market premium for an IPO before listing |
+| **Paper trading** | Simulated trades with no real money |
+
+---
+
+## 12. FAQ
+
+**Are any real orders placed?** No. All trading is paper trading. Use your broker for real orders.
+
+**Why is a price different from my broker's?** Yahoo Finance data can be delayed by a few minutes. Always confirm the live price with your broker.
+
+**The first page load is slow.** If nobody has used the app for a while, the free server sleeps and takes a minute or two to wake. After that it's fast.
+
+**"AI analysis unavailable"?** The AI service is busy or rate-limited. The numbers and rule-based text are still correct; try **Refresh** later.
+
+**Why didn't my ORB scan return anything?** It runs only during the entry window (from about 09:35 to 15:00 on trading days), after the opening range has finished.
+
+**I forgot my password.** There's no self-service reset yet, so keep your password in a password manager. If you're locked out, ask the app owner.

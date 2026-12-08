@@ -6,7 +6,7 @@ import { inr } from "../../lib/format"
 import { Card, CardHeader, Change, PageHeader } from "../../ui"
 import SymbolSearch from "../../components/SymbolSearch"
 
-const POPULAR = ["RELIANCE", "HDFCBANK", "TCS", "INFY", "ICICIBANK", "SBIN", "BHARTIARTL", "ITC", "LT", "TATAMOTORS", "BAJFINANCE", "MARUTI"]
+const POPULAR = ["RELIANCE", "HDFCBANK", "TCS", "INFY", "ICICIBANK", "SBIN", "BHARTIARTL", "ITC", "LT", "TMPV", "BAJFINANCE", "MARUTI"]
 
 function QuoteGrid({ symbols }) {
   const quotes = useQuotes(symbols)

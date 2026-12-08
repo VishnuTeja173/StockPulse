@@ -22,6 +22,8 @@ The trading engine is an Indian adaptation of the *day-trader* skill:
 - 0.05 tick size, square-off at 15:15
 - Wilder RSI and an ATR stop
 
+New here? Read the illustrated **[user guide](docs/user-guide/README.md)**.
+
 See [DESIGN.md](DESIGN.md) for the architecture and rules, and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for how it got here.
 
 > Research and paper trading only. Market data comes from Yahoo Finance and may be delayed. Nothing here is investment advice.
