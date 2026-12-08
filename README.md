@@ -119,6 +119,17 @@ Then set these values in the dashboard:
 
 The repo also includes a `backend/Dockerfile` for any container host.
 
+**Backend on a Hugging Face Space (current production).** `.github/workflows/deploy-hf.yml` pushes `backend/` to the Space on every push to `main` that touches `backend/`. The Space builds `backend/Dockerfile` on port 8000. One-time setup in GitHub (Settings → Secrets and variables → Actions):
+- the secret `HF_TOKEN`: a Hugging Face token with write access;
+- the variable `HF_SPACE`: for example `vishnu0423/stockpulse-api`.
+
+In the Space's **Settings → Variables and secrets**, set:
+- `APP_ENV=production`;
+- `JWT_SECRET_KEY`;
+- `CORS_ALLOWED_ORIGINS`: the Vercel URL;
+- `DATABASE_URL`: a Postgres URL such as Neon. A Space's disk is wiped on restart, so SQLite loses users and trades.
+- optionally `GEMINI_API_KEY` and the VAPID keys.
+
 **Frontend on Vercel.** Import the repo with the root directory set to `frontend`, and set `VITE_API_URL` to the Render URL. `vercel.json` handles the SPA rewrites.
 
 **Keep it awake.** Render's free instance sleeps after 15 minutes without traffic, and the scheduler sleeps with it. Set the repository variable `API_URL` (GitHub → Settings → Secrets and variables → Actions → Variables) to the Render URL. `.github/workflows/keepalive.yml` then pings `/healthz` every 10 minutes during NSE hours, Monday to Friday. If the instance does sleep, the app squares off any paper positions left open past 15:15 when it wakes up.

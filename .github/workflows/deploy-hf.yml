@@ -1,0 +1,55 @@
+# Deploys backend/ to the Hugging Face Space that serves the API, on every push to main.
+# Setup (once): repository secret HF_TOKEN = a Hugging Face *write* token, and repository variable
+# HF_SPACE = owner/space (e.g. vishnu0423/stockpulse-api). Without them the job only prints a notice.
+# App settings (JWT_SECRET_KEY, APP_ENV, CORS_ALLOWED_ORIGINS, DATABASE_URL, ...) live in the Space's
+# Settings → Variables and secrets, not here.
+name: deploy-backend-hf
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/deploy-hf.yml"]
+  workflow_dispatch:
+
+concurrency: deploy-backend-hf
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Push backend to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
+            echo "::notice::HF_TOKEN secret or HF_SPACE variable not set; skipping the backend deploy."
+            exit 0
+          fi
+          git clone --depth 1 "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" space
+          find space -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r backend/. space/
+          rm -rf space/tests space/.env space/*.db space/.pytest_cache space/.ruff_cache
+          find space -name __pycache__ -type d -prune -exec rm -rf {} +
+          cat > space/README.md <<'MD'
+          ---
+          title: StockPulse API
+          emoji: 📈
+          colorFrom: blue
+          colorTo: green
+          sdk: docker
+          app_port: 8000
+          pinned: false
+          ---
+
+          FastAPI backend for StockPulse, deployed from GitHub by `.github/workflows/deploy-hf.yml`.
+          Do not edit here: changes are overwritten on the next deploy.
+          MD
+          cd space
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy ${GITHUB_SHA::7} from GitHub" || { echo "No changes."; exit 0; }
+          git push origin HEAD
