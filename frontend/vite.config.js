@@ -8,6 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false, // registered in main.jsx so a new deploy reloads open tabs
       includeAssets: ['favicon.svg', 'masked-icon.svg'],
       manifest: {
         name: 'StockPulse',
@@ -37,6 +38,9 @@ export default defineConfig({
       },
       workbox: {
         navigateFallbackDenylist: [/^\/api/],
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         importScripts: ['push-sw.js'],
       },
     })
