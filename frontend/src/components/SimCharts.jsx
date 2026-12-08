@@ -11,7 +11,7 @@ export function FanChart({ bands, entry, stop, target, height = 280 }) {
   }))
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <ComposedChart data={data} margin={{ top: 10, right: 10, bottom: 0, left: 0 }}>
+      <ComposedChart data={data} margin={{ top: 10, right: 52, bottom: 0, left: 0 }}>
         <CartesianGrid stroke="#2a2a38" strokeDasharray="3 3" />
         <XAxis dataKey="step" {...axis} label={{ value: "5-min bars after entry", position: "insideBottom", offset: -2, fill: "#8b8fa3", fontSize: 11 }} />
         <YAxis {...axis} domain={["auto", "auto"]} width={60} tickFormatter={(v) => `₹${v}`} />
