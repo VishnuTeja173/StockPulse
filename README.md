@@ -22,7 +22,7 @@ The trading engine is an Indian adaptation of the *day-trader* skill:
 - 0.05 tick size, square-off at 15:15
 - Wilder RSI and an ATR stop
 
-New here? Read the illustrated **[user guide](docs/user-guide/README.md)**.
+New here? Read the illustrated user guide: **[PDF](docs/user-guide/StockPulse-User-Guide.pdf)** or [on GitHub](docs/user-guide/README.md). Rebuild the PDF after editing the guide with `python docs/user-guide/build/build_pdf.py` (run `npm install` in that folder once).
 
 See [DESIGN.md](DESIGN.md) for the architecture and rules, and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for how it got here.
 

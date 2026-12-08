@@ -11,7 +11,7 @@ StockPulse is a personal workspace for the Indian stock market (NSE). It brings 
 
 > **Important:** StockPulse is for research and practice. Trading is **paper only**: no real orders are ever placed. Prices come from Yahoo Finance and can be a few minutes late. Nothing in the app is investment advice; always confirm with your broker before you act.
 
-The screenshots use a demo account with sample data.
+The screenshots use a demo account with sample data. A printable version is in [StockPulse-User-Guide.pdf](StockPulse-User-Guide.pdf).
 
 ---
 
