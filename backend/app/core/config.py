@@ -34,6 +34,12 @@ class Settings(BaseSettings):
     vapid_public_key: str = Field(default="")
     vapid_private_key: str = Field(default="")
     vapid_subject: str = Field(default="mailto:admin@example.com")
+    # Trading agent (Claude). Without a key the agent still tracks setups and writes rule-based notes.
+    anthropic_api_key: str = Field(default="")
+    agent_model: str = Field(default="claude-opus-5-5")
+    agent_enabled: bool = Field(default=True)
+    agent_daily_call_cap: int = Field(default=30, ge=0, description="Max Claude calls per day (cost guard)")
+    agent_review_minutes: int = Field(default=15, ge=5, le=60, description="How often new candidates are reviewed")
 
     @property
     def is_production(self) -> bool:

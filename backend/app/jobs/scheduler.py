@@ -100,6 +100,49 @@ def warm_universe_cache(db) -> Dict[str, Any]:
     return {"symbols": len(symbols), "quoted": sum(1 for q in quotes.values() if q.get("current_price"))}
 
 
+def _trading_day_now() -> bool:
+    return calendar.is_trading_day(calendar.now_ist().date())
+
+
+def agent_brief(db) -> Dict[str, Any]:
+    from app.domains.agent import engine
+    return engine.brief(db) if _trading_day_now() else {"skipped": "holiday"}
+
+
+def agent_review(db) -> Dict[str, Any]:
+    from app.core.config import get_settings
+    from app.domains.agent import engine
+    now = calendar.now_ist()
+    minutes = get_settings().agent_review_minutes
+    # The job fires every 5 minutes; review on the configured cadence counted from 09:30.
+    if (now.hour * 60 + now.minute - (9 * 60 + 30)) % minutes > 2:
+        return {}
+    return engine.review(db, now=now)
+
+
+def agent_track(db) -> Dict[str, Any]:
+    from app.domains.agent import engine
+    if not calendar.is_market_open():
+        return {}
+    return engine.track(db)
+
+
+def agent_wrap(db) -> Dict[str, Any]:
+    from app.domains.agent import engine
+    return engine.wrap(db) if _trading_day_now() else {"skipped": "holiday"}
+
+
+def ipo_outlook(db) -> Dict[str, Any]:
+    from app.domains.ipo import outlook
+    return outlook.run(db)
+
+
+def ipo_history_refresh(db) -> Dict[str, Any]:
+    from app.domains.ipo import history
+    from datetime import date as _date
+    return history.update(start=_date.today() - timedelta(days=60))
+
+
 JOBS: List[Dict[str, Any]] = [
     {"id": "evaluate_alerts", "fn": evaluate_alerts, "trigger": IntervalTrigger(minutes=2),
      "description": "Evaluate active price/P&L/time/plan alerts"},
@@ -110,7 +153,7 @@ JOBS: List[Dict[str, Any]] = [
      "description": "Flat-by: close open paper positions at 15:15 IST"},
     {"id": "check_watched_setups", "fn": check_watched_setups, "trigger": IntervalTrigger(minutes=1),
      "description": "Notify when a watched ORB/level setup triggers"},
-    {"id": "ipo_live_sync", "fn": ipo_live_sync, "trigger": CronTrigger(hour="8,18", minute=30, timezone=IST),
+    {"id": "ipo_live_sync", "fn": ipo_live_sync, "trigger": CronTrigger(hour="8,13,18", minute=30, timezone=IST),
      "description": "Sync live/upcoming IPOs and refresh Buy %"},
     {"id": "ipo_sentiment_refresh", "fn": ipo_sentiment_refresh, "trigger": IntervalTrigger(hours=6),
      "description": "Refresh news/social sentiment for active IPOs"},
@@ -120,10 +163,27 @@ JOBS: List[Dict[str, Any]] = [
     {"id": "warm_universe_cache", "fn": warm_universe_cache,
      "trigger": CronTrigger(day_of_week="mon-fri", hour=9, minute=0, timezone=IST),
      "description": "Pre-load NIFTY 200 quotes before the open"},
+    {"id": "agent_brief", "fn": agent_brief,
+     "trigger": CronTrigger(day_of_week="mon-fri", hour=9, minute=20, timezone=IST),
+     "description": "Trading agent: morning brief"},
+    {"id": "agent_review", "fn": agent_review,
+     "trigger": CronTrigger(day_of_week="mon-fri", hour="9-14", minute="*/5", timezone=IST),
+     "description": "Trading agent: review new candidates (every AGENT_REVIEW_MINUTES, 09:30-14:45)"},
+    {"id": "agent_track", "fn": agent_track, "trigger": IntervalTrigger(minutes=2),
+     "description": "Trading agent: track open ideas (entry, targets, stop, expiry)"},
+    {"id": "agent_wrap", "fn": agent_wrap,
+     "trigger": CronTrigger(day_of_week="mon-fri", hour=15, minute=35, timezone=IST),
+     "description": "Trading agent: end-of-day results"},
+    {"id": "ipo_outlook", "fn": ipo_outlook,
+     "trigger": CronTrigger(hour="8,13,18", minute=45, timezone=IST),
+     "description": "IPO outlook: comparable-IPO odds and verdicts for open, upcoming and listing IPOs"},
+    {"id": "ipo_history_refresh", "fn": ipo_history_refresh,
+     "trigger": CronTrigger(day_of_week="sat", hour=10, minute=0, timezone=IST),
+     "description": "Add newly listed IPOs to the outcome history"},
 ]
 JOB_INDEX = {job["id"]: job for job in JOBS}
 # Frequent jobs only write a JobRun row when they did something or failed, to keep the table small.
-_QUIET = {"evaluate_alerts", "monitor_paper_trades", "check_watched_setups"}
+_QUIET = {"evaluate_alerts", "monitor_paper_trades", "check_watched_setups", "agent_track", "agent_review"}
 
 
 def run_job(name: str, fn: Optional[Callable] = None) -> Dict[str, Any]:

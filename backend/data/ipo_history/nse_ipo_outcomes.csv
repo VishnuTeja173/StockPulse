@@ -1,0 +1,6 @@
+symbol,company,segment,issue_type,open_date,close_date,listing_date,issue_price,offered_cr,sub_qib,sub_nii,sub_retail,sub_total,listing_gain_pct,day1_close_pct,day5_close_pct,nifty_20d_pct,fetched_at
+EXICOM,Exicom Telesystems Limited,Mainboard,Fresh + Offer for sale,2024-02-27,2024-02-29,2024-03-05,142.0,258.77,121.8,153.22,119.59,129.54,86.62,58.42,40.32,2.91,2026-12-08T11:42:49
+PLATIND,Platinum Industries Limited,Mainboard,Fresh Issue,2024-02-27,2024-02-29,2024-03-05,171.0,164.72,151.0,141.83,50.99,99.03,31.58,29.36,8.01,2.91,2026-12-08T11:42:54
+PURVFLEXI,Purv Flexipack Limited,SME,Fresh Issue,2024-02-27,2024-02-29,2024-03-05,71.0,,,,,,266.2,247.89,213.17,2.91,2026-12-08T11:43:00
+MUKKA,Mukka Proteins Limited,Mainboard,Fresh Issue,2024-02-29,2024-03-04,2024-03-07,28.0,156.8,189.28,250.38,58.52,136.99,42.86,50.89,30.0,2.48,2026-12-08T11:42:37
+MVKAGRO,M.V.K. Agro food product limited,SME,Fresh Issue,2024-02-29,2024-03-04,2024-03-07,120.0,,,,,,-34.17,-30.88,-43.67,2.48,2026-12-08T11:42:43

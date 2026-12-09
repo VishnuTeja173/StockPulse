@@ -178,3 +178,23 @@ def dataset_company(record_id_or_name: str, _: User = Depends(require_admin)):
 async def dataset_train(_: User = Depends(require_admin)):
     from services.ipo_dataset_trainer import IpoEvidenceResearchModel
     return await run_sync(lambda: IpoEvidenceResearchModel().train_and_populate_features())
+
+
+# ── Outlook: comparable-IPO odds and the written verdict ───────────────
+
+@router.get("/outlook")
+def ipo_outlook(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
+    from app.domains.ipo import outlook
+    return outlook.latest(db)
+
+
+@router.get("/outlook/track-record")
+def ipo_outlook_track_record(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
+    from app.domains.ipo import outlook
+    return outlook.track_record(db)
+
+
+@router.post("/outlook/run")
+async def ipo_outlook_run(use_ai: bool = True, db: Session = Depends(get_db), _: User = Depends(require_admin)):
+    from app.domains.ipo import outlook
+    return await run_sync(outlook.run, db, None, use_ai)

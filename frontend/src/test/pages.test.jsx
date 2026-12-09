@@ -24,6 +24,8 @@ const ROUTES = [
   ["GET", /\/api\/v1\/admin\/status/, "admin_status"], ["GET", /\/api\/v1\/admin\/jobs$/, "admin_jobs"],
   ["GET", /\/api\/v1\/admin\/users/, "admin_users"], ["GET", /\/api\/ipo\/dataset\/summary/, "dataset_summary"],
   ["GET", /\/api\/ipo\/scoring\/config/, "scoring_config"], ["GET", /\/screener\/ma-convergence/, "screener"],
+  ["GET", /\/api\/agent\/today/, "agent_today"], ["GET", /\/api\/agent\/alerts/, "agent_alerts"],
+  ["GET", /\/api\/agent\/track-record/, "agent_record"], ["GET", /\/api\/ipo\/outlook$/, "ipo_outlook"],
 ]
 
 const unmatched = []
@@ -62,10 +64,11 @@ const PAGES = [
   ["/trade/planner?symbol=RELIANCE", "Planner", "Size & risk gate"],
   ["/trade/timemachine?symbol=RELIANCE&entry=100&stop=99&target=102", "Time machine", "Run 10,000 replays"],
   ["/trade/journal", "Journal", "No closed trades yet"],
+  ["/trade/agent", "AI trading agent", "Range breakout with volume, daily uptrend intact"],
   ["/research", "Stock research", "Most traded"],
   ["/research/screener", "MA convergence screener", "Run screener"],
   ["/stock/RELIANCE", "Price chart", "Technicals"],
-  ["/ipo", "IPO research", "Tracked"],
+  ["/ipo", "IPO research", "Strong institutional demand: 134x QIB"],
   [`/ipo/${fx.ipo_detail.id}`, fx.ipo_detail.company_name, "Buy %"],
   ["/ipo/momentum", "IPO listing momentum", "Evaluated"],
   ["/notifications", "Notifications", "RELIANCE"],

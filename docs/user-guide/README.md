@@ -162,6 +162,28 @@ Everything uses the real NSE session:
 
 The banner at the top of each Trade page tells you whether the entry window is open.
 
+### AI agent: ideas all day, with entry and exit points
+
+![AI trading agent](img/24-agent.png)
+
+**Trade → AI Agent** watches the market for you through the whole session and tells you when there is something worth trading.
+- **09:20, morning brief:** the market mood, what kind of day it looks like, and the stocks worth watching once the opening range completes.
+- **09:30–14:45, every 15 minutes:** the agent takes the scanner's best candidates and reads each one like a trader would: trend on the 5-minute, 15-minute and daily charts, the opening range, VWAP, support and resistance, candle patterns, volume, and the news. Most of the time it decides to **wait**. When a setup is clean it posts an **idea**.
+- **Each idea** gives you:
+  - **Entry:** *Buy above* (a breakout), *Buy on dip to* (a pullback) or *Bought at* (enter now), and a time after which the idea expires if it has not triggered;
+  - **Stop loss**, **Target 1** (book half there) and **Target 2** (for the rest), with the reward in multiples of the risk (**R**);
+  - **Confidence:** the agent's estimate that target 1 comes before the stop;
+  - **Past replays:** how often the same plan reached its target first in the Time Machine;
+  - **Show analysis:** why, how to trade it step by step, what would cancel it, the risks, and what the news means.
+- **Tracking:** every 2 minutes the agent checks each idea and notifies you when the entry triggers, target 1 is hit (book half, move the stop to your entry), target 2 or the stop is hit, the idea expires, or 15:15 arrives.
+- **Paper trade this** sizes the idea to your risk settings and creates a pending paper order; approve it in the Planner.
+- **Agent activity** shows every review: which stocks it looked at, what it decided and why, and any idea it rejected because a level did not check out.
+- **Track record** shows the agent's real results over the last 90 days, including whether higher confidence actually wins more often.
+
+Use the **Notify me** switch to turn the agent's notifications on or off.
+
+> Every price the agent gives is checked against the computed chart data before you see it, and every idea has a stop. It is decision support for paper trading, not advice: if you trade an idea for real, place the stop with your broker.
+
 ### Scanner: find today's candidates
 
 **Live ranking** scores the whole NIFTY 200 on its position against the opening range, VWAP and moving averages, and on volume. While the market is open it refreshes every minute; use **Rescan** to force a fresh scan.
@@ -283,6 +305,17 @@ The screener finds stocks whose moving averages have **bunched together**. That'
 ![IPO list](img/15-ipo-list.png)
 
 Mainboard and SME IPOs from 2024 onwards, with live open and upcoming issues from NSE.
+
+![IPO outlook](img/25-ipo-outlook.png)
+
+**IPO outlook: should you apply?** sits at the top of the IPO page and updates at 08:45, 13:45 and 18:45 IST. For every IPO that is open, about to open, or listing today it shows:
+- **Subscribed:** the live subscription from NSE, in total and by investor category. Demand from institutions (**QIB**) is the strongest single signal.
+- **Similar IPOs listed higher:** of the past NSE IPOs most like this one (same segment, similar demand and size, similar market mood), the share that opened above the issue price. This is the confidence number, and it comes from what actually happened, not from a guess.
+- **Median listing gain** with the middle half of outcomes, the share that gained **10% or more**, and the median **day-5** result for short holds.
+- A **verdict**: *Apply*, *Apply for listing gain*, *Neutral*, *Avoid*, or *Wait for subscription data* (bidding has not started or is in its first hours). On listing day: *hold part* or *book at the open*.
+- **Plan, risks and comparable IPOs** lists the actual past IPOs the odds came from.
+
+The most informative moment is the **last bidding day around 13:45**, when the subscription is close to final and you can still apply before 5 pm.
 - Filter by phase (**Open, Upcoming, Listing today, Listed**) or by segment, sort the list, or search by name or sector.
 - **Score** is a fundamentals score; **Research** is the overall label (for example *WATCH* or *NEUTRAL*).
 - **Buy %** is the app's estimated conviction, out of 100.

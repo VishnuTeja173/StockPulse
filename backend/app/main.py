@@ -73,6 +73,7 @@ def create_app() -> FastAPI:
     install_error_handlers(app)
 
     from app.domains.admin.router import router as admin
+    from app.domains.agent.router import router as agent
     from app.domains.alerts.router import router as alerts
     from app.domains.auth.router import router as auth
     from app.domains.digest.router import router as digest
@@ -83,8 +84,8 @@ def create_app() -> FastAPI:
     from app.domains.research.router import router as research
     from app.domains.screener.router import router as screener
     from app.domains.trading.router import router as trading
-    for router in (auth, market, portfolio, alerts, notifications, digest, screener, research, trading, ipo,
-                   admin):
+    for router in (auth, market, portfolio, alerts, notifications, digest, screener, research, trading, agent,
+                   ipo, admin):
         app.include_router(router)
 
     @app.get("/", tags=["meta"])

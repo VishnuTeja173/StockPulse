@@ -6,10 +6,14 @@ A personal workspace for investing and paper-trading on the NSE, for one person 
 |---|---|
 | **Home** | Market pulse, regime, and an AI portfolio digest |
 | **Invest** | Portfolio with live P&L, watchlist with notes, and alerts (price, percent move, time, plan stop/target/flat-by), evaluated on the server every 2 minutes |
-| **Trade** (paper only) | Scanner (live, ORB, daily), Planner, Monte Carlo Time Machine, and Journal |
-| **Research** | Stock detail (chart, technicals, news, AI take), MA-convergence screener, IPO research and listing momentum |
+| **Trade** (paper only) | AI trading agent, Scanner (live, ORB, daily), Planner, Monte Carlo Time Machine, and Journal |
+| **Research** | Stock detail (chart, technicals, news, AI take), MA-convergence screener, IPO research with a daily outlook (odds from comparable past IPOs), and listing momentum |
 | **Inbox** | Notifications, plus optional Web Push through the installable PWA |
 | **Admin** | Background jobs, IPO data pipeline and model tooling, users |
+
+**AI trading agent:** a morning brief at 09:20, then every 15 minutes (09:30–14:45) it takes the scanner's best candidates, builds a dossier per stock (5-minute and 15-minute trend, opening range, VWAP, swing levels, pivots, candles, volume, daily structure, news) and asks Claude for long ideas with entry, stop, two targets, the reasoning and an order plan. Every price is checked against the dossier and replayed in the Time Machine before it is posted. Each idea is then tracked every 2 minutes (entry, target 1, target 2, stop, expiry, 15:15) with a notification at each step, and the track record shows whether the stated confidence holds up. Without an Anthropic key it posts rule-based opening-range ideas instead.
+
+**IPO outlook:** for every open, upcoming and listing IPO, the odds from the most similar past NSE IPOs (segment, subscription by category, size, market mood) from `backend/data/ipo_history/nse_ipo_outcomes.csv`, plus a verdict, a confidence and a plan. Rebuild or extend the history with `python scripts/build_ipo_history.py`; a weekly job adds new listings.
 
 **Planner:** stop and target rules, 4-limit sizing and a risk gate.
 
@@ -90,6 +94,11 @@ On the first start, the IPO universe loads automatically if its table is empty (
 | `JWT_TTL_MINUTES` | `10080` | 7 days |
 | `DATABASE_URL` | SQLite file | Postgres URL in production |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | empty, `gemini-flash-latest` | AI digests and IPO sentiment. Without a key, the app falls back to rule-based text |
+| `ANTHROPIC_API_KEY` | empty | The trading agent and IPO outlook (Claude). Without it they fall back to rule-based ideas and verdicts |
+| `AGENT_MODEL` | `claude-opus-5-5` | `claude-sonnet-5-5` costs about half |
+| `AGENT_DAILY_CALL_CAP` | `30` | Maximum Claude calls per day (reviews + brief + IPO outlook); the cost guard |
+| `AGENT_REVIEW_MINUTES` | `15` | How often the agent reviews new candidates during market hours |
+| `AGENT_ENABLED` | `true` | `false` turns the AI off without removing the key |
 | `CORS_ALLOWED_ORIGINS` | localhost:5173 | Comma-separated frontend origins |
 | `SCHEDULER_ENABLED` | `true` | Background jobs |
 | `BOOTSTRAP_IPO_DATA` | `true` | Loads the IPO universe on first start |
@@ -130,7 +139,8 @@ In the Space's **Settings → Variables and secrets**, set:
 - `JWT_SECRET_KEY`;
 - `CORS_ALLOWED_ORIGINS`: the Vercel URL;
 - `DATABASE_URL`: a Postgres URL such as Neon. A Space's disk is wiped on restart, so SQLite loses users and trades.
-- optionally `GEMINI_API_KEY` and the VAPID keys.
+- optionally `GEMINI_API_KEY` and the VAPID keys;
+- `ANTHROPIC_API_KEY` for the trading agent and IPO outlook (create one at console.anthropic.com → API keys), and optionally `AGENT_MODEL`, `AGENT_DAILY_CALL_CAP`.
 
 **Frontend on Vercel.** Import the repo with the root directory set to `frontend`, and set `VITE_API_URL` to the Render URL. `vercel.json` handles the SPA rewrites.
 

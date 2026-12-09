@@ -133,6 +133,7 @@ class TradingSettings(Base):
     blocked_symbols = Column(JSON, nullable=True)
     regime_gate = Column(Boolean, nullable=False, default=False, server_default="0")
     min_volume_x = Column(Float, nullable=False, default=0.0, server_default="0")  # 0 = no volume gate
+    agent_alerts = Column(Boolean, nullable=False, default=True, server_default="1")  # trading-agent notifications
 
 
 class PaperTrade(Base):
@@ -195,3 +196,96 @@ class JobRun(Base):
     finished_at = Column(DateTime, nullable=True)
     status = Column(String, nullable=False, default="RUNNING")
     message = Column(Text, nullable=False, default="")
+
+
+class AgentRun(Base):
+    """One pass of the trading agent or the IPO outlook (with its Claude usage, for the cost log)."""
+    __tablename__ = "agent_runs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    kind = Column(String, nullable=False, index=True)  # brief | review | wrap | ipo
+    session_date = Column(String, nullable=False, index=True)
+    started_at = Column(DateTime, nullable=False, default=utcnow)
+    finished_at = Column(DateTime, nullable=True)
+    status = Column(String, nullable=False, default="RUNNING")  # RUNNING | OK | SKIPPED | ERROR
+    source = Column(String, nullable=False, default="rules")  # claude | rules
+    model = Column(String, nullable=True)
+    input_tokens = Column(Integer, nullable=False, default=0)
+    output_tokens = Column(Integer, nullable=False, default=0)
+    cache_read_tokens = Column(Integer, nullable=False, default=0)
+    cost_usd = Column(Float, nullable=False, default=0.0)
+    candidates = Column(Integer, nullable=False, default=0)
+    ideas_created = Column(Integer, nullable=False, default=0)
+    summary = Column(Text, nullable=False, default="")
+    payload = Column(JSON, nullable=True)
+
+
+class TradeIdea(Base):
+    """An intraday long idea from the agent, tracked bar by bar until it resolves."""
+    __tablename__ = "trade_ideas"
+
+    id = Column(Integer, primary_key=True, index=True)
+    run_id = Column(Integer, ForeignKey("agent_runs.id", ondelete="SET NULL"), nullable=True)
+    session_date = Column(String, nullable=False, index=True)
+    symbol = Column(String, nullable=False, index=True)
+    name = Column(String, nullable=False, default="")
+    # WATCHING -> ACTIVE -> TARGET1 -> (TARGET2 | STOPPED | CLOSED_EOD); or WATCHING -> EXPIRED | INVALIDATED
+    status = Column(String, nullable=False, default="WATCHING", index=True)
+    entry_type = Column(String, nullable=False, default="BREAKOUT")  # BREAKOUT | PULLBACK | NOW
+    setup = Column(String, nullable=False, default="")
+    entry = Column(Float, nullable=False)
+    stop = Column(Float, nullable=False)
+    target1 = Column(Float, nullable=False)
+    target2 = Column(Float, nullable=True)
+    valid_until = Column(String, nullable=False, default="15:00")
+    confidence = Column(Integer, nullable=False, default=50)
+    reward_risk = Column(Float, nullable=True)
+    headline = Column(String, nullable=False, default="")
+    rationale = Column(Text, nullable=False, default="")
+    how_to_trade = Column(Text, nullable=False, default="")
+    invalidation = Column(Text, nullable=False, default="")
+    risks = Column(Text, nullable=False, default="")
+    news_view = Column(Text, nullable=False, default="")
+    source = Column(String, nullable=False, default="rules")  # claude | rules
+    model = Column(String, nullable=True)
+    evidence = Column(JSON, nullable=True)
+    updates = Column(JSON, nullable=True)  # [{at, text}]
+    last_price = Column(Float, nullable=True)
+    high_since_entry = Column(Float, nullable=True)
+    low_since_entry = Column(Float, nullable=True)
+    triggered_at = Column(DateTime, nullable=True)
+    exit_price = Column(Float, nullable=True)
+    exit_at = Column(DateTime, nullable=True)
+    exit_reason = Column(String, nullable=True)
+    result_r = Column(Float, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow, index=True)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class IpoOutlook(Base):
+    """A dated read on one IPO: comparable-history odds plus the written verdict."""
+    __tablename__ = "ipo_outlooks"
+    __table_args__ = (UniqueConstraint("company_id", "as_of_date", "stage", name="uq_ipo_outlook_day"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    company_id = Column(Integer, ForeignKey("ipo_companies.id", ondelete="CASCADE"), nullable=False, index=True)
+    company_name = Column(String, nullable=False, default="")
+    as_of_date = Column(String, nullable=False, index=True)
+    stage = Column(String, nullable=False, default="APPLY")  # APPLY (open/upcoming) | LISTING (lists today)
+    verdict = Column(String, nullable=False, default="WAIT_FOR_DATA")
+    prob_listing_gain = Column(Float, nullable=True)  # % of comparable IPOs that opened above issue price
+    prob_gain_10 = Column(Float, nullable=True)  # % that opened 10%+ above
+    median_gain_pct = Column(Float, nullable=True)
+    p25_gain_pct = Column(Float, nullable=True)
+    p75_gain_pct = Column(Float, nullable=True)
+    comparables_n = Column(Integer, nullable=False, default=0)
+    confidence = Column(Integer, nullable=True)  # 0-100, the agent's stated confidence
+    headline = Column(String, nullable=False, default="")
+    summary = Column(Text, nullable=False, default="")
+    plan = Column(Text, nullable=False, default="")
+    risks = Column(Text, nullable=False, default="")
+    source = Column(String, nullable=False, default="rules")
+    details = Column(JSON, nullable=True)
+    actual_listing_gain_pct = Column(Float, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)

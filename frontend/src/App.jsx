@@ -16,6 +16,7 @@ const Scanner = lazy(() => import("./features/trade/Scanner"))
 const Planner = lazy(() => import("./features/trade/Planner"))
 const TimeMachine = lazy(() => import("./features/trade/TimeMachine"))
 const Journal = lazy(() => import("./features/trade/Journal"))
+const Agent = lazy(() => import("./features/trade/Agent"))
 const ResearchHome = lazy(() => import("./features/research/ResearchHome"))
 const StockDetail = lazy(() => import("./features/research/StockDetail"))
 const Screener = lazy(() => import("./features/research/Screener"))
@@ -65,6 +66,7 @@ export default function App() {
             <Route path="trade/planner" element={page(<Planner />)} />
             <Route path="trade/timemachine" element={page(<TimeMachine />)} />
             <Route path="trade/journal" element={page(<Journal />)} />
+            <Route path="trade/agent" element={page(<Agent />)} />
             <Route path="research" element={page(<ResearchHome />)} />
             <Route path="research/screener" element={page(<Screener />)} />
             <Route path="stock/:symbol" element={page(<StockDetail />)} />

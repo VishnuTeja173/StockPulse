@@ -176,6 +176,26 @@ def _verify_setup(order: rules.Order, setup_result: Dict[str, Any]) -> None:
                        status_code=409, code="stale_entry")
 
 
+def verify_fresh_entry(order: rules.Order, settings: rules.RiskSettings, now: Optional[datetime] = None) -> float:
+    """For agent ideas: the latest completed 5-minute close must be fresh and within 1% of the entry,
+    inside the entry window. Returns that price."""
+    now = calendar.as_ist(now or calendar.now_ist())
+    if not rules.entry_window_state(now, settings.window())["allowed"]:
+        raise AppError("Outside the entry window for new paper entries.", status_code=409, code="setup_not_actionable")
+    try:
+        frame = data_provider.intraday(order.symbol, period="1d", interval="5m")
+    except Exception:
+        raise UpstreamError()
+    _, bars, is_today = setups.completed_session_bars(frame, now, 5)
+    if not is_today or bars.empty:
+        raise AppError("No current-session price for this stock.", status_code=409, code="setup_not_actionable")
+    price = float(bars.Close.iloc[-1])
+    if abs(order.entry - price) / price > 0.01:
+        raise AppError(f"The price (₹{price:.2f}) is more than 1% away from the idea's entry; the moment has passed.",
+                       status_code=409, code="stale_entry")
+    return price
+
+
 # ---------------------------------------------------------------- lifecycle
 
 def create_order(db: Session, user: models.User, *, symbol: str, quantity: int, entry: float, stop: float,
@@ -212,11 +232,15 @@ def approve_order(db: Session, user: models.User, trade_id: int) -> Dict[str, An
         raise AppError("Pending paper order not found", status_code=404, code="not_found")
     order = rules.Order(row.symbol, row.quantity, row.entry_price, row.stop_price, row.target_price, row.id)
     settings = risk_settings(db, user)
-    analysis = analyze_setup(row.symbol, settings, setup=row.setup, level=row.level, range_minutes=row.range_minutes,
-                             interval=row.interval, stop_rule=row.stop_rule, stop_pct=row.stop_pct,
-                             atr_k=row.atr_k or 1.0, stop_price=row.stop_price if row.stop_rule == "price" else None,
-                             target_r=row.target_r)
-    _verify_setup(order, analysis)
+    if row.setup == "agent":
+        verify_fresh_entry(order, settings)
+    else:
+        analysis = analyze_setup(row.symbol, settings, setup=row.setup, level=row.level,
+                                 range_minutes=row.range_minutes, interval=row.interval, stop_rule=row.stop_rule,
+                                 stop_pct=row.stop_pct, atr_k=row.atr_k or 1.0,
+                                 stop_price=row.stop_price if row.stop_rule == "price" else None,
+                                 target_r=row.target_r)
+        _verify_setup(order, analysis)
     verdict = check(db, user, order, exclude_trade_id=row.id, count_new_order=False)
     if verdict["verdict"] != "PASS":
         raise AppError("Risk gate blocked approval: " + " ".join(b["message"] for b in verdict["blocks"]),
@@ -231,6 +255,41 @@ def approve_order(db: Session, user: models.User, trade_id: int) -> Dict[str, An
     db.refresh(row)
     return {"paper_only": True, "risk": verdict, "trade": trade_dict(row),
             "message": "Paper position opened with stop, target and flat-by alerts. No broker order was sent."}
+
+
+def create_order_from_idea(db: Session, user: models.User, idea: models.TradeIdea) -> Dict[str, Any]:
+    """A pending paper order for an agent idea: sized to the user's risk, checked by the risk gate."""
+    if idea.status not in ("WATCHING", "ACTIVE"):
+        raise AppError(f"This idea is {idea.status.lower()}; it can no longer be entered.", status_code=409,
+                       code="idea_closed")
+    if idea.session_date != calendar.now_ist().date().isoformat():
+        raise AppError("Ideas can only be paper traded on their own day.", status_code=409, code="idea_closed")
+    settings = risk_settings(db, user)
+    sizing = size(db, user, idea.symbol, idea.entry, idea.stop, idea.target1)
+    quantity = int(sizing.get("shares") or 0)
+    if quantity <= 0:
+        raise AppError("Your risk settings allow 0 shares for this idea: " + " ".join(sizing.get("reasons", [])),
+                       status_code=422, code="risk_blocked")
+    order = rules.Order(idea.symbol, quantity, idea.entry, idea.stop, idea.target1)
+    verify_fresh_entry(order, settings)
+    verdict = check(db, user, order)
+    if verdict["verdict"] != "PASS":
+        raise AppError("Risk gate blocked this order: " + " ".join(b["message"] for b in verdict["blocks"]),
+                       status_code=422, code="risk_blocked")
+    risk = idea.entry - idea.stop
+    row = models.PaperTrade(user_id=user.id, symbol=idea.symbol, quantity=quantity, entry_price=idea.entry,
+                            stop_price=idea.stop, target_price=idea.target1, status="PENDING", setup="agent",
+                            level=idea.entry, range_minutes=15, stop_rule="price", stop_pct=round(risk / idea.entry * 100, 3),
+                            target_r=round((idea.target1 - idea.entry) / risk, 2) if risk > 0 else 1.0,
+                            interval="5m", risk_fingerprint=verdict["fingerprint"], risk_inr=risk,
+                            max_loss_inr=verdict["max_loss"], tm_verdict=(idea.evidence or {}).get("time_machine"),
+                            notes=f"Agent idea #{idea.id}: {idea.headline}", tags=["agent"])
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return {"paper_only": True, "risk": verdict, "sizing": sizing, "trade": trade_dict(row),
+            "message": "Paper order sized to your risk settings and passed the risk gate. Approve it in the "
+                       "Planner to open the simulated position."}
 
 
 def cancel_order(db: Session, user: models.User, trade_id: int) -> Dict[str, Any]:

@@ -14387,5 +14387,254 @@
    "sessions": 59,
    "computed_at": "2026-12-07T22:08:06"
   }
+ },
+ "agent_today": {
+  "session_date": "2026-12-09",
+  "is_today": true,
+  "market": {
+   "state": "CLOSED",
+   "now_ist": "2026-12-09T16:20:51+05:30",
+   "trading_day": true,
+   "holiday": null,
+   "special_session": null,
+   "session_open": "09:15",
+   "session_close": "15:30",
+   "next_trading_day": "2026-12-10",
+   "calendar_verified": true,
+   "calendar_status": "official"
+  },
+  "ai": {
+   "configured": false,
+   "model": "claude-opus-5-5",
+   "calls_today": 2,
+   "daily_cap": 30,
+   "review_minutes": 15,
+   "cost_today_usd": 0.071
+  },
+  "brief": {
+   "id": 1,
+   "kind": "brief",
+   "session_date": "2026-12-09",
+   "status": "OK",
+   "source": "claude",
+   "model": "claude-opus-5-5",
+   "started_at": "2026-12-09T10:50:51.071909Z",
+   "finished_at": null,
+   "candidates": 0,
+   "ideas_created": 0,
+   "summary": "Firm open; trade only clean breakouts",
+   "cost_usd": 0.0,
+   "payload": {
+    "headline": "Firm open; trade only clean breakouts",
+    "market_mood": "NIFTY opened 0.4% higher with VIX easing.",
+    "what_to_expect": "A trend day is possible if banks hold the open.",
+    "plan_for_today": [
+     "Wait for the 09:30 opening range.",
+     "Prefer stocks above VWAP with volume."
+    ],
+    "stocks_in_focus": [
+     "SIEMENS",
+     "TATACOMM"
+    ]
+   }
+  },
+  "ideas": [
+   {
+    "id": 1,
+    "session_date": "2026-12-09",
+    "symbol": "SIEMENS",
+    "name": "Siemens Ltd.",
+    "status": "ACTIVE",
+    "entry_type": "BREAKOUT",
+    "setup": "Opening-range breakout above VWAP",
+    "entry": 3690.0,
+    "stop": 3664.0,
+    "target1": 3730.0,
+    "target2": 3760.0,
+    "risk_pct": 0.7,
+    "reward_risk": 1.54,
+    "valid_until": "11:30",
+    "confidence": 64,
+    "headline": "Range breakout with volume, daily uptrend intact",
+    "rationale": "Price cleared the 15-minute range high with 3x volume.",
+    "how_to_trade": "Buy above 3,690; stop 3,664; book half at 3,730.",
+    "invalidation": "A 5-minute close back below 3,680.",
+    "risks": "Resistance near the 52-week band.",
+    "news_view": "No fresh news.",
+    "source": "claude",
+    "model": "claude-opus-5-5",
+    "evidence": {
+     "time_machine": {
+      "p_target": 52.1,
+      "p_stop": 38.4
+     }
+    },
+    "updates": [
+     {
+      "at": "10:05",
+      "text": "Idea created"
+     },
+     {
+      "at": "10:15",
+      "text": "Entry triggered at ₹3690.00 (10:10 bar)"
+     }
+    ],
+    "last_price": 3702.5,
+    "triggered_at": null,
+    "exit_price": null,
+    "exit_at": null,
+    "exit_reason": null,
+    "result_r": null,
+    "open": true,
+    "created_at": "2026-12-09T10:50:51.076012Z"
+   }
+  ],
+  "runs": [
+   {
+    "id": 2,
+    "kind": "review",
+    "session_date": "2026-12-09",
+    "status": "OK",
+    "source": "claude",
+    "model": "claude-opus-5-5",
+    "started_at": "2026-12-09T10:50:51.073340Z",
+    "finished_at": null,
+    "candidates": 3,
+    "ideas_created": 1,
+    "summary": "Breadth is positive; one clean setup.",
+    "cost_usd": 0.071,
+    "payload": {
+     "decisions": [
+      {
+       "symbol": "SIEMENS",
+       "decision": "TAKE",
+       "headline": "Range breakout with volume",
+       "confidence": 64
+      },
+      {
+       "symbol": "TATACOMM",
+       "decision": "WATCH",
+       "headline": "Needs a close above 1,760",
+       "confidence": 48
+      }
+     ],
+     "rejected": [],
+     "candidates": [
+      "SIEMENS",
+      "TATACOMM"
+     ]
+    }
+   }
+  ]
+ },
+ "agent_alerts": {
+  "enabled": true
+ },
+ "agent_record": {
+  "days": 90,
+  "ideas": 1,
+  "triggered": 0,
+  "never_triggered": 0,
+  "overall": {
+   "trades": 0
+  },
+  "by_source": {
+   "claude": {
+    "trades": 0
+   },
+   "rules": {
+    "trades": 0
+   }
+  },
+  "by_confidence": [
+   {
+    "confidence": "0-54",
+    "trades": 0
+   },
+   {
+    "confidence": "55-64",
+    "trades": 0
+   },
+   {
+    "confidence": "65-74",
+    "trades": 0
+   },
+   {
+    "confidence": "75-100",
+    "trades": 0
+   }
+  ],
+  "daily_r": [],
+  "ai_cost_usd": 0.07,
+  "note": "Results assume the plan was followed exactly: entry at the trigger, half booked at target 1, stop to entry after target 1, exit by 15:15. Fees and slippage are not included."
+ },
+ "ipo_outlook": {
+  "as_of_date": "2026-12-09",
+  "outlooks": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "company": "Encube Ethicals Limited",
+    "as_of_date": "2026-12-09",
+    "stage": "APPLY",
+    "verdict": "APPLY",
+    "confidence": 78,
+    "prob_listing_gain": 84.0,
+    "prob_gain_10": 64.0,
+    "median_gain_pct": 18.5,
+    "p25_gain_pct": 6.2,
+    "p75_gain_pct": 34.0,
+    "comparables_n": 25,
+    "headline": "Strong institutional demand: 134x QIB",
+    "summary": "21 of 25 comparable IPOs listed higher.",
+    "plan": "Apply at the cut-off price before 5 pm on the last day.",
+    "risks": "OFS-only issue.",
+    "source": "claude",
+    "details": {
+     "segment": "Mainboard",
+     "open_date": "2026-12-03",
+     "close_date": "2026-12-07",
+     "price_band": [
+      625,
+      657
+     ],
+     "subscription": {
+      "total": 72.4,
+      "qib": 134.6,
+      "retail": 9.1
+     },
+     "comparable_odds": {
+      "n": 25,
+      "median_day5_pct": 21.0,
+      "examples": [
+       {
+        "company": "Example Ltd",
+        "listing_date": "2025-06-02",
+        "sub_total": 70.1,
+        "listing_gain_pct": 22.0,
+        "day5_close_pct": 25.0
+       }
+      ]
+     }
+    },
+    "actual_listing_gain_pct": null,
+    "updated_at": "2026-12-09T10:50:51.079682Z"
+   }
+  ],
+  "history": {
+   "rows": 5,
+   "with_outcome": 5,
+   "with_subscription": 3,
+   "first_listing": "2024-03-05",
+   "last_listing": "2024-03-07",
+   "share_listed_higher": 80.0,
+   "median_listing_gain_pct": 42.86
+  },
+  "calibration": {
+   "n": 412,
+   "accuracy_at_50": 71.4,
+   "brier": 0.19,
+   "buckets": []
+  }
  }
 }

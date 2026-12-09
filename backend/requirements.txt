@@ -21,4 +21,5 @@ pandas==3.0.2
 numpy==2.4.4
 PyYAML==6.0.3
 tzdata==2026.2                 # IANA zones (Asia/Kolkata) on slim images / Windows
+anthropic==2.18.0               # trading agent (Claude); optional at runtime
 pywebpush==2.0.3               # optional Web Push; app runs without VAPID keys

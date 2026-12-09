@@ -6,6 +6,7 @@ import { api } from "../../lib/api"
 import { crore, date, inr, num, pct } from "../../lib/format"
 import { Button, Card, EmptyState, ErrorState, Input, LoadingBlock, PageHeader, Select, Stat, Table, Tabs } from "../../ui"
 import { BuyPct, PhaseBadge, StatusBadge } from "./ipoUi"
+import IpoOutlook from "./IpoOutlook"
 
 export default function IpoList() {
   const navigate = useNavigate()
@@ -29,6 +30,7 @@ export default function IpoList() {
       <PageHeader eyebrow="Research" title="IPO research"
         subtitle="Mainboard and SME issues with fundamentals scoring (Engine A), Buy % for subscribing or buying after listing, and news sentiment."
         actions={<Link to="/ipo/momentum"><Button icon={Rocket}>Listing momentum</Button></Link>} />
+      <IpoOutlook />
       {c && (
         <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-5">
           <Stat label="Tracked" value={c.total} />

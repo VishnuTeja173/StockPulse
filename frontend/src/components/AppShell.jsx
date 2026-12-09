@@ -1,7 +1,7 @@
 import { createElement, useState } from "react"
 import { Link, NavLink, Outlet } from "react-router-dom"
 import {
-  Activity, BarChart2, Bell, Briefcase, Building2, CandlestickChart, Eye, FlaskConical, Home, LogOut, Menu,
+  Activity, BarChart2, Bell, Bot, Briefcase, Building2, CandlestickChart, Eye, FlaskConical, Home, LogOut, Menu,
   NotebookPen, Radar, Rocket, Settings, Shield, TrendingUp, X,
 } from "lucide-react"
 import { useAuth } from "../lib/authContext"
@@ -21,6 +21,7 @@ const NAV = [
   },
   {
     group: "Trade", items: [
+      { to: "/trade/agent", label: "AI Agent", icon: Bot },
       { to: "/trade", label: "Scanner", icon: Radar, end: true },
       { to: "/trade/planner", label: "Planner", icon: CandlestickChart },
       { to: "/trade/timemachine", label: "Time Machine", icon: FlaskConical },
