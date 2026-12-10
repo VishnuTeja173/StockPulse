@@ -13339,7 +13339,98 @@
     },
     "diff_pct": 0.74,
     "price_diff_pct": -2.37,
-    "avg_ma": 2677.3
+    "avg_ma": 2677.3,
+    "analysis": {
+     "features": {
+      "price": 2512.7,
+      "ma20": 2643.25,
+      "ma50": 2665.56,
+      "ma200": 2675.42,
+      "spread": 1.22,
+      "vs_cluster_hi": -6.08,
+      "vs_cluster_lo": -4.94,
+      "ma200_slope": 2.02,
+      "ma50_slope": -2.7,
+      "ret20": -7.43,
+      "rsi": 32.6,
+      "vol20": 1.25,
+      "off_high": -21.77,
+      "high52": 3212.1,
+      "as_of": "2026-12-10"
+     },
+     "score": -1,
+     "checklist": [
+      {
+       "key": "ma50_rising",
+       "ok": false,
+       "text": "50-day average is falling"
+      },
+      {
+       "key": "ma200_rising",
+       "ok": true,
+       "text": "200-day average is rising"
+      },
+      {
+       "key": "near_high",
+       "ok": false,
+       "text": "more than 10% below its 52-week high"
+      },
+      {
+       "key": "weak_rsi",
+       "ok": false,
+       "text": "RSI under 45: momentum is weak"
+      },
+      {
+       "key": "squeezed",
+       "ok": false,
+       "text": "averages squeezed within 2%: often a stalled stock"
+      }
+     ],
+     "odds": {
+      "n": 217,
+      "p_up_3m": 38.2,
+      "p_up_1m": 45.6,
+      "p_10_before_8": 28.6,
+      "median_3m": -3.78,
+      "p25_3m": -13.24,
+      "p75_3m": 5.83,
+      "median_worst_drop": -9.59,
+      "avg_hold_3m": -1.83,
+      "avg_ma50_exit": -0.13,
+      "worst5_hold": -26.42,
+      "worst5_ma50_exit": -4.28,
+      "from": "2024-12-11",
+      "to": "2026-09-10",
+      "window": "last 2 years",
+      "bucket": "<=-1",
+      "all_recent": {
+       "n": 1420,
+       "p_up_3m": 45.9,
+       "p_up_1m": 45.8,
+       "p_10_before_8": 33.3,
+       "median_3m": -1.35,
+       "p25_3m": -9.49,
+       "p75_3m": 8.13,
+       "median_worst_drop": -8.76,
+       "avg_hold_3m": 0.66,
+       "avg_ma50_exit": 0.48,
+       "worst5_hold": -22.52,
+       "worst5_ma50_exit": -7.38,
+       "from": "2024-12-10",
+       "to": "2026-09-10"
+      }
+     },
+     "verdict": "WAIT",
+     "text": "Price is below its 50-day average: the exit rule would already be out. Wait for a close back above it.",
+     "confidence": 38.2,
+     "plan": {
+      "exit_below": 2638.9,
+      "exit_rule": "Sell on a daily close below this (1% under the 50-day average). It moves up as the average rises.",
+      "risk_to_exit_pct": 5.02,
+      "expect_drop_pct": -9.59,
+      "note": "Half of past setups fell at least this much at some point in the 3 months, even the ones that ended higher."
+     }
+    }
    },
    {
     "symbol": "BAJAJ-AUTO",
@@ -13352,7 +13443,98 @@
     },
     "diff_pct": 2.48,
     "price_diff_pct": -3.33,
-    "avg_ma": 10499.22
+    "avg_ma": 10499.22,
+    "analysis": {
+     "features": {
+      "price": 10225.0,
+      "ma20": 10525.0,
+      "ma50": 10428.3,
+      "ma200": 10384.61,
+      "spread": 1.35,
+      "vs_cluster_hi": -2.85,
+      "vs_cluster_lo": -1.54,
+      "ma200_slope": 1.08,
+      "ma50_slope": -2.18,
+      "ret20": -7.38,
+      "rsi": 42.7,
+      "vol20": 1.5,
+      "off_high": -17.28,
+      "high52": 12361.0,
+      "as_of": "2026-12-10"
+     },
+     "score": -1,
+     "checklist": [
+      {
+       "key": "ma50_rising",
+       "ok": false,
+       "text": "50-day average is falling"
+      },
+      {
+       "key": "ma200_rising",
+       "ok": true,
+       "text": "200-day average is rising"
+      },
+      {
+       "key": "near_high",
+       "ok": false,
+       "text": "more than 10% below its 52-week high"
+      },
+      {
+       "key": "weak_rsi",
+       "ok": false,
+       "text": "RSI under 45: momentum is weak"
+      },
+      {
+       "key": "squeezed",
+       "ok": false,
+       "text": "averages squeezed within 2%: often a stalled stock"
+      }
+     ],
+     "odds": {
+      "n": 217,
+      "p_up_3m": 38.2,
+      "p_up_1m": 45.6,
+      "p_10_before_8": 28.6,
+      "median_3m": -3.78,
+      "p25_3m": -13.24,
+      "p75_3m": 5.83,
+      "median_worst_drop": -9.59,
+      "avg_hold_3m": -1.83,
+      "avg_ma50_exit": -0.13,
+      "worst5_hold": -26.42,
+      "worst5_ma50_exit": -4.28,
+      "from": "2024-12-11",
+      "to": "2026-09-10",
+      "window": "last 2 years",
+      "bucket": "<=-1",
+      "all_recent": {
+       "n": 1420,
+       "p_up_3m": 45.9,
+       "p_up_1m": 45.8,
+       "p_10_before_8": 33.3,
+       "median_3m": -1.35,
+       "p25_3m": -9.49,
+       "p75_3m": 8.13,
+       "median_worst_drop": -8.76,
+       "avg_hold_3m": 0.66,
+       "avg_ma50_exit": 0.48,
+       "worst5_hold": -22.52,
+       "worst5_ma50_exit": -7.38,
+       "from": "2024-12-10",
+       "to": "2026-09-10"
+      }
+     },
+     "verdict": "WAIT",
+     "text": "Price is below its 50-day average: the exit rule would already be out. Wait for a close back above it.",
+     "confidence": 38.2,
+     "plan": {
+      "exit_below": 10324.02,
+      "exit_rule": "Sell on a daily close below this (1% under the 50-day average). It moves up as the average rises.",
+      "risk_to_exit_pct": 0.97,
+      "expect_drop_pct": -9.59,
+      "note": "Half of past setups fell at least this much at some point in the 3 months, even the ones that ended higher."
+     }
+    }
    },
    {
     "symbol": "GRASIM",
@@ -13365,7 +13547,88 @@
     },
     "diff_pct": 3.37,
     "price_diff_pct": 0.63,
-    "avg_ma": 3055.63
+    "avg_ma": 3055.63,
+    "analysis": {
+     "features": {
+      "price": 3171.1,
+      "ma20": 3108.91,
+      "ma50": 3035.95,
+      "ma200": 3017.15,
+      "spread": 3.04,
+      "vs_cluster_hi": 2.0,
+      "vs_cluster_lo": 5.1,
+      "ma200_slope": 0.93,
+      "ma50_slope": -0.44,
+      "ret20": 0.46,
+      "rsi": 56.3,
+      "vol20": 1.79,
+      "off_high": -6.19,
+      "high52": 3380.5,
+      "as_of": "2026-12-10"
+     },
+     "score": 2,
+     "checklist": [
+      {
+       "key": "ma50_rising",
+       "ok": false,
+       "text": "50-day average is falling"
+      },
+      {
+       "key": "ma200_rising",
+       "ok": true,
+       "text": "200-day average is rising"
+      },
+      {
+       "key": "near_high",
+       "ok": true,
+       "text": "within 10% of its 52-week high"
+      }
+     ],
+     "odds": {
+      "n": 186,
+      "p_up_3m": 58.6,
+      "p_up_1m": 48.9,
+      "p_10_before_8": 42.5,
+      "median_3m": 2.83,
+      "p25_3m": -5.53,
+      "p75_3m": 11.07,
+      "median_worst_drop": -5.96,
+      "avg_hold_3m": 4.27,
+      "avg_ma50_exit": 1.78,
+      "worst5_hold": -14.08,
+      "worst5_ma50_exit": -8.93,
+      "from": "2024-12-10",
+      "to": "2026-09-03",
+      "window": "last 2 years",
+      "bucket": "2",
+      "all_recent": {
+       "n": 1420,
+       "p_up_3m": 45.9,
+       "p_up_1m": 45.8,
+       "p_10_before_8": 33.3,
+       "median_3m": -1.35,
+       "p25_3m": -9.49,
+       "p75_3m": 8.13,
+       "median_worst_drop": -8.76,
+       "avg_hold_3m": 0.66,
+       "avg_ma50_exit": 0.48,
+       "worst5_hold": -22.52,
+       "worst5_ma50_exit": -7.38,
+       "from": "2024-12-10",
+       "to": "2026-09-10"
+      }
+     },
+     "verdict": "CONSIDER",
+     "text": "One of the better convergence setups. Still close to even odds, so size it small and use the exit rule.",
+     "confidence": 58.6,
+     "plan": {
+      "exit_below": 3005.59,
+      "exit_rule": "Sell on a daily close below this (1% under the 50-day average). It moves up as the average rises.",
+      "risk_to_exit_pct": -5.22,
+      "expect_drop_pct": -5.96,
+      "note": "Half of past setups fell at least this much at some point in the 3 months, even the ones that ended higher."
+     }
+    }
    },
    {
     "symbol": "SUNPHARMA",
@@ -13378,7 +13641,88 @@
     },
     "diff_pct": 3.62,
     "price_diff_pct": 3.48,
-    "avg_ma": 1850.51
+    "avg_ma": 1850.51,
+    "analysis": {
+     "features": {
+      "price": 1918.0,
+      "ma20": 1898.87,
+      "ma50": 1831.46,
+      "ma200": 1834.16,
+      "spread": 3.68,
+      "vs_cluster_hi": 1.01,
+      "vs_cluster_lo": 4.73,
+      "ma200_slope": 1.36,
+      "ma50_slope": 0.69,
+      "ret20": 0.83,
+      "rsi": 56.3,
+      "vol20": 1.52,
+      "off_high": -4.15,
+      "high52": 2001.1,
+      "as_of": "2026-12-10"
+     },
+     "score": 3,
+     "checklist": [
+      {
+       "key": "ma50_rising",
+       "ok": true,
+       "text": "50-day average is rising"
+      },
+      {
+       "key": "ma200_rising",
+       "ok": true,
+       "text": "200-day average is rising"
+      },
+      {
+       "key": "near_high",
+       "ok": true,
+       "text": "within 10% of its 52-week high"
+      }
+     ],
+     "odds": {
+      "n": 84,
+      "p_up_3m": 54.8,
+      "p_up_1m": 45.2,
+      "p_10_before_8": 40.5,
+      "median_3m": 1.13,
+      "p25_3m": -7.25,
+      "p75_3m": 12.42,
+      "median_worst_drop": -7.12,
+      "avg_hold_3m": 4.06,
+      "avg_ma50_exit": 1.33,
+      "worst5_hold": -13.4,
+      "worst5_ma50_exit": -9.15,
+      "from": "2024-12-16",
+      "to": "2026-09-03",
+      "window": "last 2 years",
+      "bucket": "3+",
+      "all_recent": {
+       "n": 1420,
+       "p_up_3m": 45.9,
+       "p_up_1m": 45.8,
+       "p_10_before_8": 33.3,
+       "median_3m": -1.35,
+       "p25_3m": -9.49,
+       "p75_3m": 8.13,
+       "median_worst_drop": -8.76,
+       "avg_hold_3m": 0.66,
+       "avg_ma50_exit": 0.48,
+       "worst5_hold": -22.52,
+       "worst5_ma50_exit": -7.38,
+       "from": "2024-12-10",
+       "to": "2026-09-10"
+      }
+     },
+     "verdict": "CONSIDER",
+     "text": "One of the better convergence setups. Still close to even odds, so size it small and use the exit rule.",
+     "confidence": 54.8,
+     "plan": {
+      "exit_below": 1813.15,
+      "exit_rule": "Sell on a daily close below this (1% under the 50-day average). It moves up as the average rises.",
+      "risk_to_exit_pct": -5.47,
+      "expect_drop_pct": -7.12,
+      "note": "Half of past setups fell at least this much at some point in the 3 months, even the ones that ended higher."
+     }
+    }
    },
    {
     "symbol": "BAJAJFINSV",
@@ -13391,7 +13735,88 @@
     },
     "diff_pct": 4.43,
     "price_diff_pct": -1.33,
-    "avg_ma": 1823.52
+    "avg_ma": 1823.52,
+    "analysis": {
+     "features": {
+      "price": 1835.5,
+      "ma20": 1853.75,
+      "ma50": 1779.76,
+      "ma200": 1834.15,
+      "spread": 4.16,
+      "vs_cluster_hi": -0.98,
+      "vs_cluster_lo": 3.13,
+      "ma200_slope": -0.73,
+      "ma50_slope": -0.1,
+      "ret20": -0.51,
+      "rsi": 51.6,
+      "vol20": 1.59,
+      "off_high": -12.8,
+      "high52": 2105.0,
+      "as_of": "2026-12-10"
+     },
+     "score": 0,
+     "checklist": [
+      {
+       "key": "ma50_rising",
+       "ok": false,
+       "text": "50-day average is falling"
+      },
+      {
+       "key": "ma200_rising",
+       "ok": false,
+       "text": "200-day average is falling"
+      },
+      {
+       "key": "near_high",
+       "ok": false,
+       "text": "more than 10% below its 52-week high"
+      }
+     ],
+     "odds": {
+      "n": 446,
+      "p_up_3m": 42.4,
+      "p_up_1m": 40.1,
+      "p_10_before_8": 29.4,
+      "median_3m": -2.54,
+      "p25_3m": -10.2,
+      "p75_3m": 7.03,
+      "median_worst_drop": -9.9,
+      "avg_hold_3m": -0.53,
+      "avg_ma50_exit": -0.44,
+      "worst5_hold": -22.7,
+      "worst5_ma50_exit": -6.47,
+      "from": "2024-12-11",
+      "to": "2026-09-09",
+      "window": "last 2 years",
+      "bucket": "0",
+      "all_recent": {
+       "n": 1420,
+       "p_up_3m": 45.9,
+       "p_up_1m": 45.8,
+       "p_10_before_8": 33.3,
+       "median_3m": -1.35,
+       "p25_3m": -9.49,
+       "p75_3m": 8.13,
+       "median_worst_drop": -8.76,
+       "avg_hold_3m": 0.66,
+       "avg_ma50_exit": 0.48,
+       "worst5_hold": -22.52,
+       "worst5_ma50_exit": -7.38,
+       "from": "2024-12-10",
+       "to": "2026-09-10"
+      }
+     },
+     "verdict": "AVOID",
+     "text": "Setups like this were more often lower than higher 3 months later.",
+     "confidence": 42.4,
+     "plan": {
+      "exit_below": 1761.96,
+      "exit_rule": "Sell on a daily close below this (1% under the 50-day average). It moves up as the average rises.",
+      "risk_to_exit_pct": -4.01,
+      "expect_drop_pct": -9.9,
+      "note": "Half of past setups fell at least this much at some point in the 3 months, even the ones that ended higher."
+     }
+    }
    },
    {
     "symbol": "SBILIFE",
@@ -13404,7 +13829,88 @@
     },
     "diff_pct": 4.54,
     "price_diff_pct": 2.11,
-    "avg_ma": 1794.06
+    "avg_ma": 1794.06,
+    "analysis": {
+     "features": {
+      "price": 1789.5,
+      "ma20": 1826.96,
+      "ma50": 1744.86,
+      "ma200": 1816.93,
+      "spread": 4.71,
+      "vs_cluster_hi": -2.05,
+      "vs_cluster_lo": 2.56,
+      "ma200_slope": -1.07,
+      "ma50_slope": 1.27,
+      "ret20": 1.27,
+      "rsi": 47.9,
+      "vol20": 1.39,
+      "off_high": -15.06,
+      "high52": 2106.67,
+      "as_of": "2026-12-10"
+     },
+     "score": 1,
+     "checklist": [
+      {
+       "key": "ma50_rising",
+       "ok": true,
+       "text": "50-day average is rising"
+      },
+      {
+       "key": "ma200_rising",
+       "ok": false,
+       "text": "200-day average is falling"
+      },
+      {
+       "key": "near_high",
+       "ok": false,
+       "text": "more than 10% below its 52-week high"
+      }
+     ],
+     "odds": {
+      "n": 487,
+      "p_up_3m": 46.2,
+      "p_up_1m": 49.9,
+      "p_10_before_8": 34.3,
+      "median_3m": -1.08,
+      "p25_3m": -8.73,
+      "p75_3m": 8.1,
+      "median_worst_drop": -8.56,
+      "avg_hold_3m": 0.89,
+      "avg_ma50_exit": 0.94,
+      "worst5_hold": -22.78,
+      "worst5_ma50_exit": -8.31,
+      "from": "2024-12-10",
+      "to": "2026-09-10",
+      "window": "last 2 years",
+      "bucket": "1",
+      "all_recent": {
+       "n": 1420,
+       "p_up_3m": 45.9,
+       "p_up_1m": 45.8,
+       "p_10_before_8": 33.3,
+       "median_3m": -1.35,
+       "p25_3m": -9.49,
+       "p75_3m": 8.13,
+       "median_worst_drop": -8.76,
+       "avg_hold_3m": 0.66,
+       "avg_ma50_exit": 0.48,
+       "worst5_hold": -22.52,
+       "worst5_ma50_exit": -7.38,
+       "from": "2024-12-10",
+       "to": "2026-09-10"
+      }
+     },
+     "verdict": "WATCH",
+     "text": "Average setup. Wait for the 50-day average to turn up or the price to get closer to its 52-week high.",
+     "confidence": 46.2,
+     "plan": {
+      "exit_below": 1727.41,
+      "exit_rule": "Sell on a daily close below this (1% under the 50-day average). It moves up as the average rises.",
+      "risk_to_exit_pct": -3.47,
+      "expect_drop_pct": -8.56,
+      "note": "Half of past setups fell at least this much at some point in the 3 months, even the ones that ended higher."
+     }
+    }
    },
    {
     "symbol": "COALINDIA",
@@ -13417,7 +13923,93 @@
     },
     "diff_pct": 4.94,
     "price_diff_pct": -2.66,
-    "avg_ma": 401.17
+    "avg_ma": 401.17,
+    "analysis": {
+     "features": {
+      "price": 385.9,
+      "ma20": 391.13,
+      "ma50": 396.2,
+      "ma200": 412.59,
+      "spread": 5.49,
+      "vs_cluster_hi": -6.47,
+      "vs_cluster_lo": -1.34,
+      "ma200_slope": -0.24,
+      "ma50_slope": -1.02,
+      "ret20": -5.02,
+      "rsi": 42.5,
+      "vol20": 0.87,
+      "off_high": -15.66,
+      "high52": 457.57,
+      "as_of": "2026-12-10"
+     },
+     "score": -1,
+     "checklist": [
+      {
+       "key": "ma50_rising",
+       "ok": false,
+       "text": "50-day average is falling"
+      },
+      {
+       "key": "ma200_rising",
+       "ok": false,
+       "text": "200-day average is falling"
+      },
+      {
+       "key": "near_high",
+       "ok": false,
+       "text": "more than 10% below its 52-week high"
+      },
+      {
+       "key": "weak_rsi",
+       "ok": false,
+       "text": "RSI under 45: momentum is weak"
+      }
+     ],
+     "odds": {
+      "n": 217,
+      "p_up_3m": 38.2,
+      "p_up_1m": 45.6,
+      "p_10_before_8": 28.6,
+      "median_3m": -3.78,
+      "p25_3m": -13.24,
+      "p75_3m": 5.83,
+      "median_worst_drop": -9.59,
+      "avg_hold_3m": -1.83,
+      "avg_ma50_exit": -0.13,
+      "worst5_hold": -26.42,
+      "worst5_ma50_exit": -4.28,
+      "from": "2024-12-11",
+      "to": "2026-09-10",
+      "window": "last 2 years",
+      "bucket": "<=-1",
+      "all_recent": {
+       "n": 1420,
+       "p_up_3m": 45.9,
+       "p_up_1m": 45.8,
+       "p_10_before_8": 33.3,
+       "median_3m": -1.35,
+       "p25_3m": -9.49,
+       "p75_3m": 8.13,
+       "median_worst_drop": -8.76,
+       "avg_hold_3m": 0.66,
+       "avg_ma50_exit": 0.48,
+       "worst5_hold": -22.52,
+       "worst5_ma50_exit": -7.38,
+       "from": "2024-12-10",
+       "to": "2026-09-10"
+      }
+     },
+     "verdict": "WAIT",
+     "text": "Price is below its 50-day average: the exit rule would already be out. Wait for a close back above it.",
+     "confidence": 38.2,
+     "plan": {
+      "exit_below": 392.24,
+      "exit_rule": "Sell on a daily close below this (1% under the 50-day average). It moves up as the average rises.",
+      "risk_to_exit_pct": 1.64,
+      "expect_drop_pct": -9.59,
+      "note": "Half of past setups fell at least this much at some point in the 3 months, even the ones that ended higher."
+     }
+    }
    }
   ],
   "count": 7
@@ -14958,5 +15550,257 @@
    "brier": 0.19,
    "buckets": []
   }
+ },
+ "practice_account": {
+  "starting_cash": 100000.0,
+  "cash": 32490.26,
+  "available_cash": 24665.41,
+  "invested": 67445.0,
+  "market_value": 66890.0,
+  "equity": 99380.26,
+  "unrealized_pnl": -555.0,
+  "realized_pnl": 0,
+  "charges": 64.74,
+  "net_pnl": -619.74,
+  "net_pnl_pct": -0.62,
+  "today_pnl": -619.74,
+  "today_pnl_pct": -0.62,
+  "closed_trades": 0,
+  "win_rate": null,
+  "positions": [
+   {
+    "symbol": "EXIDEIND",
+    "product": "INTRADAY",
+    "quantity": 50,
+    "avg_price": 398.5,
+    "ltp": 401.2,
+    "value": 20060.0,
+    "unrealized_pnl": 135.0,
+    "unrealized_pct": 0.68,
+    "realized_pnl": 0.0,
+    "charges": 8.37,
+    "open": true
+   },
+   {
+    "symbol": "DIXON",
+    "product": "DELIVERY",
+    "quantity": 3,
+    "avg_price": 15840.0,
+    "ltp": 15610.0,
+    "value": 46830.0,
+    "unrealized_pnl": -690.0,
+    "unrealized_pct": -1.45,
+    "realized_pnl": 0.0,
+    "charges": 56.37,
+    "open": true
+   }
+  ],
+  "open_orders": 3,
+  "reset_count": 0,
+  "market": {
+   "state": "OPEN",
+   "now_ist": "2026-12-10T10:05:00+05:30",
+   "trading_day": true,
+   "holiday": null,
+   "special_session": null,
+   "session_open": "09:15",
+   "session_close": "15:30",
+   "next_trading_day": "2026-12-11",
+   "calendar_verified": true,
+   "calendar_status": "official"
+  }
+ },
+ "practice_orders": {
+  "orders": [
+   {
+    "id": 5,
+    "symbol": "EXIDEIND",
+    "side": "BUY",
+    "product": "DELIVERY",
+    "order_type": "LIMIT",
+    "quantity": 20,
+    "price": 390.0,
+    "trigger_price": null,
+    "stop_loss": null,
+    "target": null,
+    "parent_id": null,
+    "oco_group": null,
+    "status": "OPEN",
+    "session_date": "2026-12-10",
+    "is_amo": false,
+    "fill_price": null,
+    "filled_at": null,
+    "charges": 0.0,
+    "realized_pnl": null,
+    "reason": null,
+    "source": "manual",
+    "idea_id": null,
+    "created_at": "2026-12-10T13:52:25.417513Z"
+   },
+   {
+    "id": 4,
+    "symbol": "EXIDEIND",
+    "side": "SELL",
+    "product": "INTRADAY",
+    "order_type": "LIMIT",
+    "quantity": 50,
+    "price": 407.0,
+    "trigger_price": null,
+    "stop_loss": null,
+    "target": null,
+    "parent_id": 2,
+    "oco_group": "5397327bbea7",
+    "status": "OPEN",
+    "session_date": "2026-12-10",
+    "is_amo": false,
+    "fill_price": null,
+    "filled_at": null,
+    "charges": 0.0,
+    "realized_pnl": null,
+    "reason": null,
+    "source": "bracket",
+    "idea_id": null,
+    "created_at": "2026-12-10T13:52:25.397307Z"
+   },
+   {
+    "id": 3,
+    "symbol": "EXIDEIND",
+    "side": "SELL",
+    "product": "INTRADAY",
+    "order_type": "SL",
+    "quantity": 50,
+    "price": null,
+    "trigger_price": 394.0,
+    "stop_loss": null,
+    "target": null,
+    "parent_id": 2,
+    "oco_group": "5397327bbea7",
+    "status": "OPEN",
+    "session_date": "2026-12-10",
+    "is_amo": false,
+    "fill_price": null,
+    "filled_at": null,
+    "charges": 0.0,
+    "realized_pnl": null,
+    "reason": null,
+    "source": "bracket",
+    "idea_id": null,
+    "created_at": "2026-12-10T13:52:25.391441Z"
+   },
+   {
+    "id": 2,
+    "symbol": "EXIDEIND",
+    "side": "BUY",
+    "product": "INTRADAY",
+    "order_type": "MARKET",
+    "quantity": 50,
+    "price": null,
+    "trigger_price": null,
+    "stop_loss": 394.0,
+    "target": 407.0,
+    "parent_id": null,
+    "oco_group": null,
+    "status": "FILLED",
+    "session_date": "2026-12-10",
+    "is_amo": false,
+    "fill_price": 398.5,
+    "filled_at": "2026-12-10T13:52:25.388881Z",
+    "charges": 8.37,
+    "realized_pnl": null,
+    "reason": null,
+    "source": "manual",
+    "idea_id": null,
+    "created_at": "2026-12-10T13:52:25.386941Z"
+   },
+   {
+    "id": 1,
+    "symbol": "DIXON",
+    "side": "BUY",
+    "product": "DELIVERY",
+    "order_type": "MARKET",
+    "quantity": 3,
+    "price": null,
+    "trigger_price": null,
+    "stop_loss": null,
+    "target": null,
+    "parent_id": null,
+    "oco_group": null,
+    "status": "FILLED",
+    "session_date": "2026-12-10",
+    "is_amo": false,
+    "fill_price": 15840.0,
+    "filled_at": "2026-12-10T13:52:25.365204Z",
+    "charges": 56.37,
+    "realized_pnl": null,
+    "reason": null,
+    "source": "manual",
+    "idea_id": null,
+    "created_at": "2026-12-10T13:52:25.359743Z"
+   }
+  ]
+ },
+ "practice_history": {
+  "starting_cash": 100000.0,
+  "equity_curve": [],
+  "daily": [
+   {
+    "date": "2026-12-10",
+    "realized_pnl": 0.0,
+    "charges": 64.74,
+    "orders": 2
+   }
+  ],
+  "trades": [
+   {
+    "id": 2,
+    "symbol": "EXIDEIND",
+    "side": "BUY",
+    "product": "INTRADAY",
+    "order_type": "MARKET",
+    "quantity": 50,
+    "price": null,
+    "trigger_price": null,
+    "stop_loss": 394.0,
+    "target": 407.0,
+    "parent_id": null,
+    "oco_group": null,
+    "status": "FILLED",
+    "session_date": "2026-12-10",
+    "is_amo": false,
+    "fill_price": 398.5,
+    "filled_at": "2026-12-10T13:52:25.388881Z",
+    "charges": 8.37,
+    "realized_pnl": null,
+    "reason": null,
+    "source": "manual",
+    "idea_id": null,
+    "created_at": "2026-12-10T13:52:25.386941Z"
+   },
+   {
+    "id": 1,
+    "symbol": "DIXON",
+    "side": "BUY",
+    "product": "DELIVERY",
+    "order_type": "MARKET",
+    "quantity": 3,
+    "price": null,
+    "trigger_price": null,
+    "stop_loss": null,
+    "target": null,
+    "parent_id": null,
+    "oco_group": null,
+    "status": "FILLED",
+    "session_date": "2026-12-10",
+    "is_amo": false,
+    "fill_price": 15840.0,
+    "filled_at": "2026-12-10T13:52:25.365204Z",
+    "charges": 56.37,
+    "realized_pnl": null,
+    "reason": null,
+    "source": "manual",
+    "idea_id": null,
+    "created_at": "2026-12-10T13:52:25.359743Z"
+   }
+  ]
  }
 }

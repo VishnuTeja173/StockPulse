@@ -162,6 +162,33 @@ Everything uses the real NSE session:
 
 The banner at the top of each Trade page tells you whether the entry window is open.
 
+### Practice account: ₹1,00,000 to trade with
+
+**Trade → Practice account** gives every user **₹1,00,000 of virtual money** to buy and sell NSE stocks at real prices. It works like a real broker account:
+- **Orders:**
+  - **Market** orders fill at the last price.
+  - **Limit** orders fill when the price trades at your limit or better.
+  - **Stop-loss** orders trigger when the price touches your trigger. A buy trigger must be above the current price and a sell trigger below it.
+- **Stop-loss and target on a buy:** when the buy fills, both exit orders are placed for you. Whichever fills first cancels the other.
+- **Products:**
+  - **Delivery (CNC):** kept overnight as holdings.
+  - **Intraday (MIS):** squared off automatically at **15:20**.
+- **After hours:** orders placed while the market is closed become **after-market orders (AMO)** and fill at the next session's opening price. Unfilled day orders expire at the close.
+- **Money:** you can't spend more cash than you have, because open buy orders hold back their money. You can't sell shares you don't own (no short selling).
+- **Charges** are applied to every fill at discount-broker rates: brokerage (₹20 or 0.03% intraday, free for delivery), STT, exchange fees, SEBI fees, stamp duty, GST, and DP charges when delivery shares are sold. The order form shows the charges and the total before you place an order.
+
+The top of the page shows:
+- your **account value** and **overall P&L** (against ₹1,00,000, after charges);
+- **today's P&L**;
+- **cash** and **invested** amounts, with **unrealized P&L** on open positions;
+- **booked P&L**, total charges and your win rate.
+
+The tabs show **positions** (with an **Exit** button), **open orders** (cancel any of them), **all orders**, and **P&L history**: a daily account-value chart and booked profit by day. **Start over** resets the account to ₹1,00,000.
+
+On the **AI Agent** page, **Practice trade this** buys an idea in your practice account as an intraday order with its stop-loss and target attached. It is sized so that a stop-out costs about 1% of your account.
+
+Prices come from Yahoo Finance and can be a few minutes late. Leverage, partial fills and T+1 settlement are not simulated.
+
 ### AI agent: ideas all day, with entry and exit points
 
 ![AI trading agent](img/24-agent.png)
@@ -176,7 +203,7 @@ The banner at the top of each Trade page tells you whether the entry window is o
   - **Past replays:** how often the same plan reached its target first in the Time Machine;
   - **Show analysis:** why, how to trade it step by step, what would cancel it, the risks, and what the news means.
 - **Tracking:** every 2 minutes the agent checks each idea and notifies you when the entry triggers, target 1 is hit (book half, move the stop to your entry), target 2 or the stop is hit, the idea expires, or 15:15 arrives.
-- **Paper trade this** sizes the idea to your risk settings and creates a pending paper order; approve it in the Planner.
+- **Practice trade this** places the idea in your practice account as a bracket order (stop-loss and target attached), sized so a stop-out costs about 1% of the account.
 - **Agent activity** shows every review: which stocks it looked at, what it decided and why, and any idea it rejected because a level did not check out.
 - **Track record** shows the agent's real results over the last 90 days, including whether higher confidence actually wins more often.
 
@@ -310,7 +337,41 @@ The screener finds stocks whose moving averages have **bunched together**. That'
 
 1. Choose the averages and a universe. The defaults are MA20, MA50 and MA200 over **All stocks** (about 500 NSE stocks); you can narrow it to an index such as NIFTY 50.
 2. Set the maximum spread between the averages (default 5%). If you also want the price sitting on the averages, fill in **Max price distance**; leave it empty to skip that check.
-3. Click **Run screener**. The first run downloads history and takes up to a minute; results are cached for 15 minutes. Results are sorted tightest first, and clicking a row opens the stock.
+3. Click **Run screener**. The first run downloads history and takes up to a minute; results are cached for 15 minutes.
+
+#### Confidence, verdict and exit level for every match
+
+A convergence on its own is close to a coin flip. Across about 3,300 MA20/50/200 convergences in NSE stocks (Dec 2021 to Dec 2026):
+- about half were higher three months later, with a median move of about +1%;
+- the typical one **dipped about 8% on the way**, even among those that ended higher.
+
+So every match is checked against a short **checklist** that, in that history, separated better setups from worse ones in both the early and the recent years:
+- **+1 each:** the 50-day average is rising; the 200-day average is rising; the price is within 10% of its 52-week high.
+- **−1 each:** the price is more than 25% below its 52-week high; RSI is under 45; the averages are squeezed within 2% (often a stalled stock).
+
+The table shows each match's:
+- **Verdict:**
+  - **Consider:** one of the better setups (score 2 or more).
+  - **Watch:** an average setup.
+  - **Wait:** the price is already under its exit level.
+  - **Avoid:** setups like this were more often lower three months later.
+- **Confidence:** the share of past setups with the same score that were **higher three months later**, over the **last two years**. It moves with the market, so in a weak year every bucket is lower.
+- **Exit below:** the price at which to sell.
+
+Click **Why** to see the checklist, the odds from past setups and the exit plan.
+
+**The exit rule:** sell on a **daily close more than 1% below the 50-day average**. In the study it kept losses smallest: the worst 5% of outcomes were about −7% instead of about −21% for simply holding three months. Check it after the close, not during the day.
+
+> I tried fitted models as well (nearest neighbours, logistic regression). Tested on later data, they did no better than the plain average, so the screener uses the simple checklist.
+
+#### Already own a stock? Check when to exit
+
+In **Already own one? Check when to exit**, pick the stock, enter your buy price and, optionally, the date you bought. You get:
+- **Hold:** the price is above its 50-day average.
+- **Caution:** the price is close to the exit level.
+- **Exit:** the last close is below the exit level.
+
+It also shows your profit or loss, the exact exit price and what you would make or lose at that price. For example, on 10 Dec 2026 DIXON closed at ₹12,550, just above its exit level of ₹12,503. A close below that is the signal to sell.
 
 ### IPOs
 

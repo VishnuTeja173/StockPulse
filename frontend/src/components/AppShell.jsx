@@ -2,7 +2,7 @@ import { createElement, useState } from "react"
 import { Link, NavLink, Outlet } from "react-router-dom"
 import {
   Activity, BarChart2, Bell, Bot, Briefcase, Building2, CandlestickChart, Eye, FlaskConical, Home, LogOut, Menu,
-  NotebookPen, Radar, Rocket, Settings, Shield, TrendingUp, X,
+  NotebookPen, Radar, Rocket, Settings, Shield, TrendingUp, Wallet, X,
 } from "lucide-react"
 import { useAuth } from "../lib/authContext"
 import { cx } from "../lib/cx"
@@ -21,6 +21,7 @@ const NAV = [
   },
   {
     group: "Trade", items: [
+      { to: "/practice", label: "Practice account", icon: Wallet },
       { to: "/trade/agent", label: "AI Agent", icon: Bot },
       { to: "/trade", label: "Scanner", icon: Radar, end: true },
       { to: "/trade/planner", label: "Planner", icon: CandlestickChart },

@@ -264,6 +264,79 @@ class TradeIdea(Base):
     updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
 
+class PracticeAccount(Base):
+    """A virtual trading account: every user starts with ₹1,00,000 of practice money."""
+    __tablename__ = "practice_accounts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    starting_cash = Column(Float, nullable=False, default=100000.0)
+    cash = Column(Float, nullable=False, default=100000.0)
+    reset_count = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    reset_at = Column(DateTime, nullable=True)
+
+
+class PracticeOrder(Base):
+    """An order in the practice account. Filled orders are the trade book."""
+    __tablename__ = "practice_orders"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    symbol = Column(String, nullable=False, index=True)
+    side = Column(String, nullable=False)                    # BUY | SELL
+    product = Column(String, nullable=False)                 # INTRADAY | DELIVERY
+    order_type = Column(String, nullable=False)              # MARKET | LIMIT | SL (stop-loss market)
+    quantity = Column(Integer, nullable=False)
+    limit_price = Column(Float, nullable=True)
+    trigger_price = Column(Float, nullable=True)
+    stop_loss = Column(Float, nullable=True)                 # bracket legs created when a BUY fills
+    target = Column(Float, nullable=True)
+    parent_id = Column(Integer, nullable=True, index=True)
+    oco_group = Column(String, nullable=True, index=True)    # one fills -> the other is cancelled
+    status = Column(String, nullable=False, default="OPEN", index=True)  # OPEN | FILLED | CANCELLED | REJECTED | EXPIRED
+    session_date = Column(String, nullable=False)            # the trading day the order is valid for
+    is_amo = Column(Boolean, nullable=False, default=False)  # placed while the market was closed
+    fill_price = Column(Float, nullable=True)
+    filled_at = Column(DateTime, nullable=True)
+    charges = Column(Float, nullable=False, default=0.0)
+    reserved_cash = Column(Float, nullable=False, default=0.0)  # funds held back while a BUY is open
+    realized_pnl = Column(Float, nullable=True)              # gross, on SELL fills
+    reason = Column(String, nullable=True)
+    source = Column(String, nullable=False, default="manual")  # manual | bracket | agent | square_off | exit
+    idea_id = Column(Integer, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow, index=True)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class PracticePosition(Base):
+    __tablename__ = "practice_positions"
+    __table_args__ = (UniqueConstraint("user_id", "symbol", "product", name="uq_practice_position"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    symbol = Column(String, nullable=False)
+    product = Column(String, nullable=False)
+    quantity = Column(Integer, nullable=False, default=0)
+    avg_price = Column(Float, nullable=False, default=0.0)
+    realized_pnl = Column(Float, nullable=False, default=0.0)
+    charges = Column(Float, nullable=False, default=0.0)
+    opened_at = Column(DateTime, nullable=True)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class PracticeSnapshot(Base):
+    """End-of-day account value, for the equity curve and today's P&L."""
+    __tablename__ = "practice_snapshots"
+    __table_args__ = (UniqueConstraint("user_id", "date", name="uq_practice_snapshot"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    date = Column(String, nullable=False)
+    equity = Column(Float, nullable=False)
+    cash = Column(Float, nullable=False)
+
+
 class AgentLesson(Base):
     """A rule the agent learned from losing trades; ACTIVE lessons block ideas that break them."""
     __tablename__ = "agent_lessons"

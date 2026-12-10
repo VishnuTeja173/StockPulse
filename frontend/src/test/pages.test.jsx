@@ -25,7 +25,8 @@ const ROUTES = [
   ["GET", /\/api\/v1\/admin\/users/, "admin_users"], ["GET", /\/api\/ipo\/dataset\/summary/, "dataset_summary"],
   ["GET", /\/api\/ipo\/scoring\/config/, "scoring_config"], ["GET", /\/screener\/ma-convergence/, "screener"],
   ["GET", /\/api\/agent\/today/, "agent_today"], ["GET", /\/api\/agent\/alerts/, "agent_alerts"],
-  ["GET", /\/api\/agent\/track-record/, "agent_record"], ["GET", /\/api\/ipo\/outlook$/, "ipo_outlook"],
+  ["GET", /\/api\/agent\/track-record/, "agent_record"], ["GET", /\/api\/practice\/account/, "practice_account"],
+  ["GET", /\/api\/practice\/orders/, "practice_orders"], ["GET", /\/api\/practice\/history/, "practice_history"], ["GET", /\/api\/ipo\/outlook$/, "ipo_outlook"],
 ]
 
 const unmatched = []
@@ -65,6 +66,7 @@ const PAGES = [
   ["/trade/timemachine?symbol=RELIANCE&entry=100&stop=99&target=102", "Time machine", "Run 10,000 replays"],
   ["/trade/journal", "Journal", "No closed trades yet"],
   ["/trade/agent", "AI trading agent", "Range breakout with volume, daily uptrend intact"],
+  ["/practice", "Practice account", "DIXON"],
   ["/research", "Stock research", "Most traded"],
   ["/research/screener", "MA convergence screener", "Run screener"],
   ["/stock/RELIANCE", "Price chart", "Technicals"],
@@ -96,6 +98,18 @@ describe("agent learns from losses", () => {
     await waitFor(() => expect(screen.getByText("Don't buy while NIFTY is below its VWAP")).toBeTruthy())
     expect(screen.getAllByText("Enforced").length).toBe(5)
     expect(screen.getAllByText("Watching").length).toBe(2)
+  })
+})
+
+describe("screener explains each match", () => {
+  it("ranks matches by verdict and shows the exit level", async () => {
+    renderAt("/research/screener")
+    fireEvent.click(await screen.findByText("Run screener"))
+    await waitFor(() => expect(screen.getByText("GRASIM")).toBeTruthy(), { timeout: 4000 })
+    expect(screen.getAllByText("Consider").length).toBeGreaterThan(0)
+    fireEvent.click(screen.getAllByText("Why")[0])
+    await waitFor(() => expect(screen.getByText(/If you buy: exit on a daily close below/)).toBeTruthy())
+    expect(screen.getByText(/What happened after/)).toBeTruthy()
   })
 })
 

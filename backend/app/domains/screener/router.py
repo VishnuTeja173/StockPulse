@@ -31,3 +31,21 @@ async def ma_convergence(
     except ValueError as exc:
         raise AppError(str(exc))
     return {"screener_results": stocks, "count": len(stocks)}
+
+
+@router.get("/screener/convergence-study")
+def convergence_study():
+    """The history behind the screener's confidence: outcomes by checklist score, early vs recent years."""
+    from app.domains.screener import convergence
+    return convergence.study()
+
+
+@router.get("/screener/position-check")
+async def position_check(symbol: str = Query(..., min_length=1, max_length=24),
+                         buy_price: float = Query(..., gt=0), buy_date: Optional[str] = None):
+    """Hold or exit for a stock you own, using the exit rule the convergence study supports."""
+    from app.domains.screener import convergence
+    try:
+        return await run_sync(convergence.position_check, symbol, buy_price, buy_date)
+    except ValueError as exc:
+        raise AppError(str(exc), 422)

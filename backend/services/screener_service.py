@@ -4,6 +4,7 @@ from typing import Dict, List, Optional
 import pandas as pd
 
 from app.core.cache import screener_cache
+from app.domains.screener import convergence
 from app.market import universe
 from app.market.data_provider import batch_daily_closes
 
@@ -55,7 +56,8 @@ def run_ma_convergence_screener(
     if not symbols:
         return []
     longest = periods[-1]
-    close_data = _close_panel(symbols, "1y" if longest <= 230 else "2y", force_refresh)
+    # Two years: enough for the 200-day average's slope and the 52-week high behind the analysis.
+    close_data = _close_panel(symbols, "2y", force_refresh)
 
     results = []
     for symbol in symbols:
@@ -77,6 +79,10 @@ def run_ma_convergence_screener(
             abs(price_diff) <= price_tolerance_pct
             and lo * (1 - price_tolerance_pct) <= price <= hi * (1 + price_tolerance_pct))
         if spread <= tolerance_pct and near_price:
+            try:
+                analysis = convergence.analyze(close)
+            except Exception:  # noqa: BLE001 - the screen still works without the analysis
+                analysis = None
             results.append({
                 "symbol": symbol,
                 "company_name": universe.company_name(symbol),
@@ -85,5 +91,6 @@ def run_ma_convergence_screener(
                 "diff_pct": round(spread * 100, 2),
                 "price_diff_pct": round(price_diff * 100, 2),
                 "avg_ma": round(avg, 2),
+                "analysis": analysis,
             })
     return sorted(results, key=lambda row: row["diff_pct"])

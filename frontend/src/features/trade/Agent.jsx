@@ -50,8 +50,8 @@ function IdeaCard({ idea }) {
   const qc = useQueryClient()
   const [open, setOpen] = useState(idea.open)
   const paper = useMutation({
-    mutationFn: () => api.post(`/api/agent/ideas/${idea.id}/paper`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["paper-trades"] }),
+    mutationFn: () => api.post(`/api/practice/from-idea/${idea.id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["practice"] }),
   })
   const [tone, label] = STATUS[idea.status] || ["neutral", idea.status]
   const tm = idea.evidence?.time_machine
@@ -91,10 +91,12 @@ function IdeaCard({ idea }) {
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="sm" icon={CandlestickChart} onClick={() => navigate(`/trade/planner?symbol=${idea.symbol}`)}>Chart</Button>
-        {idea.open && !idea.shadow && <Button size="sm" variant="primary" loading={paper.isPending} onClick={() => paper.mutate()}>Paper trade this</Button>}
+        {idea.open && !idea.shadow && <Button size="sm" variant="primary" loading={paper.isPending} onClick={() => paper.mutate()}>Practice trade this</Button>}
         <Button size="sm" variant="ghost" onClick={() => setOpen(!open)}>{open ? "Hide analysis" : "Show analysis"}</Button>
       </div>
-      {paper.isSuccess && <Notice tone="up" className="mt-3">{paper.data.message} ({paper.data.trade.quantity} shares)</Notice>}
+      {paper.isSuccess && <Notice tone="up" className="mt-3">
+        {paper.data.order.status === "FILLED" ? `Bought ${paper.data.order.quantity} shares at ${inr(paper.data.order.fill_price)}` : `Order for ${paper.data.order.quantity} shares placed`} in your practice account, with the stop and target attached. <button type="button" className="underline" onClick={() => navigate("/practice")}>Open practice account</button>
+      </Notice>}
       {paper.isError && <Notice tone="down" className="mt-3">{paper.error.message}</Notice>}
       {open && (
         <div className="mt-4 grid gap-4 lg:grid-cols-2">

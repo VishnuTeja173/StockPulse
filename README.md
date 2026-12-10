@@ -6,7 +6,7 @@ A personal workspace for investing and paper-trading on the NSE, for one person 
 |---|---|
 | **Home** | Market pulse, regime, and an AI portfolio digest |
 | **Invest** | Portfolio with live P&L, watchlist with notes, and alerts (price, percent move, time, plan stop/target/flat-by), evaluated on the server every 2 minutes |
-| **Trade** (paper only) | AI trading agent, Scanner (live, ORB, daily), Planner, Monte Carlo Time Machine, and Journal |
+| **Trade** (paper only) | Practice account (₹1,00,000 virtual money: market/limit/stop-loss orders, brackets, AMO, real charges, P&L), AI trading agent, Scanner (live, ORB, daily), Planner, Monte Carlo Time Machine, and Journal |
 | **Research** | Stock detail (chart, technicals, news, AI take), MA-convergence screener, IPO research with a daily outlook (odds from comparable past IPOs), and listing momentum |
 | **Inbox** | Notifications, plus optional Web Push through the installable PWA |
 | **Admin** | Background jobs, IPO data pipeline and model tooling, users |

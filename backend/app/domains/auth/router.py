@@ -55,6 +55,8 @@ def register(body: UserCreate, db: Session = Depends(get_db)):
                        display_name=body.display_name.strip(), last_login_at=utcnow())
     db.add(user)
     db.commit()
+    from app.domains.practice.service import account
+    account(db, user)  # every new user starts with ₹1,00,000 of practice money
     return {"access_token": create_access_token({"sub": user.email}), "token_type": "bearer"}
 
 

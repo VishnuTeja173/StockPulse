@@ -143,6 +143,21 @@ def ipo_history_refresh(db) -> Dict[str, Any]:
     return history.update(start=_date.today() - timedelta(days=60))
 
 
+def practice_match(db) -> Dict[str, Any]:
+    from app.domains.practice import service
+    return service.match(db)
+
+
+def practice_square_off(db) -> Dict[str, Any]:
+    from app.domains.practice import service
+    return service.square_off(db)
+
+
+def practice_end_of_day(db) -> Dict[str, Any]:
+    from app.domains.practice import service
+    return service.end_of_day(db) if _trading_day_now() else {"skipped": "holiday"}
+
+
 JOBS: List[Dict[str, Any]] = [
     {"id": "evaluate_alerts", "fn": evaluate_alerts, "trigger": IntervalTrigger(minutes=2),
      "description": "Evaluate active price/P&L/time/plan alerts"},
@@ -177,13 +192,22 @@ JOBS: List[Dict[str, Any]] = [
     {"id": "ipo_outlook", "fn": ipo_outlook,
      "trigger": CronTrigger(hour="8,13,18", minute=45, timezone=IST),
      "description": "IPO outlook: comparable-IPO odds and verdicts for open, upcoming and listing IPOs"},
+    {"id": "practice_match", "fn": practice_match, "trigger": IntervalTrigger(minutes=1),
+     "description": "Practice account: fill limit, stop-loss and after-market orders"},
+    {"id": "practice_square_off", "fn": practice_square_off,
+     "trigger": CronTrigger(day_of_week="mon-fri", hour=15, minute=20, timezone=IST),
+     "description": "Practice account: auto square-off of intraday positions at 15:20"},
+    {"id": "practice_end_of_day", "fn": practice_end_of_day,
+     "trigger": CronTrigger(day_of_week="mon-fri", hour=15, minute=40, timezone=IST),
+     "description": "Practice account: expire day orders and record each account's value"},
     {"id": "ipo_history_refresh", "fn": ipo_history_refresh,
      "trigger": CronTrigger(day_of_week="sat", hour=10, minute=0, timezone=IST),
      "description": "Add newly listed IPOs to the outcome history"},
 ]
 JOB_INDEX = {job["id"]: job for job in JOBS}
 # Frequent jobs only write a JobRun row when they did something or failed, to keep the table small.
-_QUIET = {"evaluate_alerts", "monitor_paper_trades", "check_watched_setups", "agent_track", "agent_review"}
+_QUIET = {"evaluate_alerts", "monitor_paper_trades", "check_watched_setups", "agent_track", "agent_review",
+          "practice_match"}
 
 
 def run_job(name: str, fn: Optional[Callable] = None) -> Dict[str, Any]:
