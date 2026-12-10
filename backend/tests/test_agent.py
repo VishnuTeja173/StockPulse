@@ -11,11 +11,12 @@ import models
 from app.ai import claude_client
 from app.core.timeutil import IST
 from app.db.session import SessionLocal
-from app.domains.agent import engine
+from app.domains.agent import engine, lessons
 from app.domains.agent.prompts import IdeaOut, ReviewOut
 from app.domains.ipo import outlook
 from app.main import app
 
+REAL_MARKET_CONTEXT = lessons.market_context
 DAY = date(2026, 11, 3)  # a Tuesday, a trading day
 NOW = datetime(2026, 11, 3, 10, 30, tzinfo=IST)
 
@@ -120,11 +121,25 @@ def migrated():
         yield
 
 
+UP_MARKET = {"as_of": "10:25", "price": 26000.0, "vwap": 25950.0, "above_vwap": True, "vs_vwap_pct": 0.19,
+             "slope_30m_pct": 0.12, "change_from_open_pct": 0.3, "off_high_pct": -0.05,
+             "opening_range": {"high": 25990.0, "low": 25900.0}}
+DOWN_MARKET = {**UP_MARKET, "price": 25900.0, "above_vwap": False, "vs_vwap_pct": -0.19, "slope_30m_pct": -0.2,
+               "change_from_open_pct": -0.3}
+
+
+@pytest.fixture(autouse=True)
+def up_market(monkeypatch):
+    """Tests never touch the network for NIFTY; each test can swap in DOWN_MARKET."""
+    monkeypatch.setattr(lessons, "market_context", lambda now, frame=None: UP_MARKET)
+
+
 @pytest.fixture
 def db():
     session = SessionLocal()
     session.query(models.TradeIdea).delete()
     session.query(models.AgentRun).delete()
+    session.query(models.AgentLesson).delete()
     session.commit()
     yield session
     session.close()
@@ -197,6 +212,121 @@ def test_wrap_closes_everything_and_track_record_counts_it(db):
     assert rows["DEF"].status == "EXPIRED"
     record = engine.track_record(db, days=3650)
     assert record["triggered"] == 1 and record["overall"]["avg_r"] == 0.5
+
+
+# ---------------------------------------------------------------- learning from losses
+
+def _rules_setup(monkeypatch, dossier=None, symbols=("ABC",)):
+    monkeypatch.setattr(engine, "pick_candidates", lambda *a, **k: (
+        [{"symbol": s, "signal": "STRONG", "score": 80, "reasons": []} for s in symbols], {}))
+    monkeypatch.setattr(engine.dossier_mod, "build",
+                        lambda symbol, now, scan_row=None: {**(dossier or _dossier()), "symbol": symbol})
+    monkeypatch.setattr(engine, "_time_machine", lambda *a: None)
+    monkeypatch.setattr("app.market.regime.current_market_regime", lambda: {"market_regime": "NEUTRAL"})
+    monkeypatch.setattr(claude_client, "is_configured", lambda: False)
+
+
+def test_lessons_start_from_the_replay_evidence():
+    status = lessons.default_statuses()
+    assert status["market_below_vwap"] == "ACTIVE" and status["market_falling"] == "ACTIVE"
+    assert status["late_entry"] == "ACTIVE" and status["gap_up_chase"] == "ACTIVE"
+    assert status["extended_vwap"] == "WATCHING" and status["tight_stop"] == "WATCHING"
+
+
+def test_a_lesson_activates_from_new_losses_and_retires_when_it_blocks_winners():
+    chase = {"vs_vwap_pct": 2.0}
+    fine = {"vs_vwap_pct": 0.3}
+    losing = [{"context": chase, "r": -1.0}] * 12 + [{"context": fine, "r": 0.4}] * 20
+    assert lessons.evaluate(losing)["extended_vwap"]["status"] == "ACTIVE"
+    gap = {"gap_pct": 2.0}
+    winners = [{"context": gap, "r": 1.0, "shadow": True}] * 60 + [{"context": {}, "r": 0.0}] * 20
+    result = lessons.evaluate(winners)["gap_up_chase"]
+    assert result["status"] == "RETIRED" and result["stats"]["blocked_shadow"]["n"] == 60
+
+
+def test_market_below_vwap_means_standing_aside_without_ai(db, monkeypatch):
+    """10 Dec 2026: every idea came while NIFTY was under its VWAP. That must not repeat."""
+    user = _user(db)
+    _rules_setup(monkeypatch, symbols=("BDL", "HAL"))
+    monkeypatch.setattr(lessons, "market_context", lambda now, frame=None: DOWN_MARKET)
+    called = []
+    monkeypatch.setattr(claude_client, "is_configured", lambda: True)
+    monkeypatch.setattr(claude_client, "structured", lambda *a, **k: called.append(1))
+    out = engine.review(db, now=NOW, force=True)
+    assert out["standing_aside"] and out["created"] == [] and sorted(out["shadows"]) == ["BDL", "HAL"]
+    assert not called  # no AI spend while the market rule blocks everything
+    assert all(i.shadow for i in db.query(models.TradeIdea))
+    notes = db.query(models.Notification).filter_by(user_id=user.id, kind="agent").all()
+    assert [n.title for n in notes] == ["Agent standing aside"]
+    engine.review(db, now=NOW, force=True)  # still aside: no second notification
+    assert db.query(models.Notification).filter_by(user_id=user.id, kind="agent").count() == 1
+    today = engine.today(db, now=NOW)
+    assert today["desk"]["state"] == "standing_aside" and today["ideas"] == []
+    assert len(today["shadow_ideas"]) == 2
+
+
+def test_a_stock_that_breaks_a_lesson_is_tracked_silently(db, monkeypatch):
+    user = _user(db)
+    gapped = _dossier()
+    gapped["intraday"] = {**gapped["intraday"], "gap_pct": 2.4}
+    _rules_setup(monkeypatch, dossier=gapped)
+    out = engine.review(db, now=NOW, force=True)
+    assert out["created"] == [] and out["shadows"] == ["ABC"]
+    assert "gapped up" in out["rejected"][0]["reason"]
+    idea = db.query(models.TradeIdea).one()
+    assert idea.shadow and idea.evidence["blocked_by"] == ["gap_up_chase"]
+    assert db.query(models.Notification).filter_by(user_id=user.id, kind="agent").count() == 0
+    # shadows are tracked like real ideas, but quietly
+    engine.track_idea(idea, _bars([(100.0, 100.1, 98.0, 98.5)], start="10:30"), NOW)
+    assert idea.status == "STOPPED"
+
+
+def test_at_most_two_new_ideas_per_review(db, monkeypatch):
+    _rules_setup(monkeypatch, symbols=("AAA", "BBB", "CCC"))
+    out = engine.review(db, now=NOW, force=True)
+    assert len(out["created"]) == lessons.MAX_NEW_PER_REVIEW
+
+
+def test_three_losses_stop_the_agent_for_the_day(db, monkeypatch):
+    user = _user(db)
+    for sym in ("L1", "L2", "L3"):
+        db.add(_row(symbol=sym, status="STOPPED", result_r=-1.0))
+    db.commit()
+    _rules_setup(monkeypatch)
+    assert engine.review(db, now=NOW, force=True) == {"skipped": "daily loss limit"}
+    assert engine.review(db, now=NOW, force=True) == {"skipped": "daily loss limit"}
+    notes = db.query(models.Notification).filter_by(user_id=user.id, kind="agent").all()
+    assert [n.title for n in notes] == ["Agent stopped for today"]
+    assert engine.today(db, now=NOW)["desk"]["state"] == "stopped"
+
+
+def test_wrap_writes_post_mortems_and_reports_what_lessons_saved(db, monkeypatch):
+    monkeypatch.setattr(lessons, "market_context", lambda now, frame=None: DOWN_MARKET)
+    ctx = {"market_above_vwap": False, "market_slope_30m_pct": -0.1, "market_change_pct": 0.1, "time": "09:45"}
+    db.add(_row(symbol="LOSS", status="STOPPED", result_r=-1.0, high_since_entry=100.1, evidence={"context": ctx}))
+    db.add(_row(symbol="SHAD", status="STOPPED", result_r=-1.0, shadow=True, evidence={"context": ctx}))
+    db.commit()
+    out = engine.wrap(db, now=datetime(2026, 11, 3, 15, 35, tzinfo=IST))
+    loss = db.query(models.TradeIdea).filter_by(symbol="LOSS").one()
+    pm = loss.evidence["post_mortem"]
+    assert any("NIFTY is below its VWAP" in r for r in pm)
+    assert any("No follow-through" in r for r in pm)
+    assert any("market turned against it" in r for r in pm)
+    assert "held back 1 trade that would have made -1.00R" in out["summary"]
+    record = engine.track_record(db, days=3650)
+    assert record["triggered"] == 1 and record["held_back"]["trades"] == 1
+
+
+def test_market_context_uses_completed_bars_only():
+    idx = pd.date_range("2026-11-03 09:15", periods=30, freq="5min", tz=IST)
+    close = [100 + (i * 0.1 if i < 12 else 1.1 - (i - 12) * 0.3) for i in range(30)]  # rises, then falls
+    frame = pd.DataFrame({"Open": close, "High": [c + 0.05 for c in close], "Low": [c - 0.05 for c in close],
+                          "Close": close, "Volume": 0}, index=idx)  # index volume is zero on Yahoo
+    early = REAL_MARKET_CONTEXT(datetime(2026, 11, 3, 10, 0, tzinfo=IST), frame)
+    assert early["as_of"] == "09:55" and early["above_vwap"] and early["slope_30m_pct"] > 0
+    late = REAL_MARKET_CONTEXT(datetime(2026, 11, 3, 11, 30, tzinfo=IST), frame)
+    assert not late["above_vwap"] and late["slope_30m_pct"] < 0
+    assert REAL_MARKET_CONTEXT(datetime(2026, 11, 3, 9, 20, tzinfo=IST), frame) is None
 
 
 # ---------------------------------------------------------------- IPO outlook
@@ -288,3 +418,12 @@ def test_opted_out_users_get_no_agent_alerts(db):
 
 def test_time_is_compared_in_ist():
     assert engine._hhmm("11:30") == time(11, 30)
+
+
+def test_after_13_the_desk_stands_aside_without_calling_ai(db, monkeypatch):
+    _rules_setup(monkeypatch)
+    called = []
+    monkeypatch.setattr(claude_client, "is_configured", lambda: True)
+    monkeypatch.setattr(claude_client, "structured", lambda *a, **k: called.append(1))
+    out = engine.review(db, now=datetime(2026, 11, 3, 13, 15, tzinfo=IST), force=True)
+    assert out["standing_aside"] and out["created"] == [] and not called

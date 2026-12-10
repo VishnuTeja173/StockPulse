@@ -14525,7 +14525,329 @@
      ]
     }
    }
-  ]
+  ],
+  "lessons": [
+   {
+    "key": "market_below_vwap",
+    "title": "Don't buy while NIFTY is below its VWAP",
+    "why": "Breakouts need the market behind them. With NIFTY under its average price for the day, sellers are in control and most stock breakouts fail. This is what sank all 8 ideas on 10 Dec 2026.",
+    "rule": "No new long while NIFTY trades below its VWAP.",
+    "market_wide": true,
+    "status": "ACTIVE",
+    "stats": {
+     "prior": {
+      "n": 193,
+      "avg_r": -0.074,
+      "win": 36.3,
+      "rest_avg_r": 0.052
+     },
+     "live": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     },
+     "live_rest": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     },
+     "combined": {
+      "n": 40,
+      "avg_r": -0.074,
+      "rest_avg_r": 0.052
+     },
+     "blocked_shadow": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     }
+    },
+    "times_applied": 0,
+    "note": "Learned from the 60-day replay of the agent's own rules.",
+    "activated_at": null,
+    "updated_at": null
+   },
+   {
+    "key": "market_falling",
+    "title": "Don't buy while NIFTY is falling",
+    "why": "A stock rarely holds a breakout while the index is sliding. Entries made while NIFTY was lower than 30 minutes earlier lost on average.",
+    "rule": "No new long while NIFTY is lower than 30 minutes ago.",
+    "market_wide": true,
+    "status": "ACTIVE",
+    "stats": {
+     "prior": {
+      "n": 198,
+      "avg_r": -0.102,
+      "win": 36.9,
+      "rest_avg_r": 0.077
+     },
+     "live": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     },
+     "live_rest": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     },
+     "combined": {
+      "n": 40,
+      "avg_r": -0.102,
+      "rest_avg_r": 0.077
+     },
+     "blocked_shadow": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     }
+    },
+    "times_applied": 0,
+    "note": "Learned from the 60-day replay of the agent's own rules.",
+    "activated_at": null,
+    "updated_at": null
+   },
+   {
+    "key": "late_entry",
+    "title": "No new trades after 13:00",
+    "why": "Late breakouts have little time left to reach the target before the 15:15 exit and often fade in the afternoon.",
+    "rule": "No new entries after 13:00.",
+    "market_wide": true,
+    "status": "ACTIVE",
+    "stats": {
+     "prior": {
+      "n": 23,
+      "avg_r": -0.307,
+      "win": 21.7,
+      "rest_avg_r": 0.015
+     },
+     "live": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     },
+     "live_rest": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     },
+     "combined": {
+      "n": 23,
+      "avg_r": -0.307,
+      "rest_avg_r": 0.015
+     },
+     "blocked_shadow": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     }
+    },
+    "times_applied": 0,
+    "note": "Learned from the 60-day replay of the agent's own rules.",
+    "activated_at": null,
+    "updated_at": null
+   },
+   {
+    "key": "gap_up_chase",
+    "title": "Don't chase stocks that gapped up more than 1%",
+    "why": "After a big gap the easy move is already done; gap-ups often fill back toward the previous close.",
+    "rule": "Skip stocks that opened more than 1% above yesterday's close.",
+    "market_wide": false,
+    "status": "ACTIVE",
+    "stats": {
+     "prior": {
+      "n": 48,
+      "avg_r": -0.233,
+      "win": 31.2,
+      "rest_avg_r": 0.026
+     },
+     "live": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     },
+     "live_rest": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     },
+     "combined": {
+      "n": 40,
+      "avg_r": -0.233,
+      "rest_avg_r": 0.026
+     },
+     "blocked_shadow": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     }
+    },
+    "times_applied": 0,
+    "note": "Learned from the 60-day replay of the agent's own rules.",
+    "activated_at": null,
+    "updated_at": null
+   },
+   {
+    "key": "counter_trend",
+    "title": "Don't buy against a falling 15-minute trend",
+    "why": "A pop inside a 15-minute downtrend is usually a bounce for sellers, not a new move up.",
+    "rule": "Skip stocks whose 15-minute trend is down.",
+    "market_wide": false,
+    "status": "ACTIVE",
+    "stats": {
+     "prior": {
+      "n": 8,
+      "avg_r": -0.246,
+      "win": 37.5,
+      "rest_avg_r": 0.003
+     },
+     "live": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     },
+     "live_rest": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     },
+     "combined": {
+      "n": 8,
+      "avg_r": -0.246,
+      "rest_avg_r": 0.003
+     },
+     "blocked_shadow": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     }
+    },
+    "times_applied": 0,
+    "note": "Learned from the 60-day replay of the agent's own rules.",
+    "activated_at": null,
+    "updated_at": null
+   },
+   {
+    "key": "extended_vwap",
+    "title": "Don't chase a stock far above its VWAP",
+    "why": "Buying more than 1.5% above VWAP means a wide gap to the natural support; pullbacks hit the stop.",
+    "rule": "Skip stocks more than 1.5% above their VWAP (wait for a pullback).",
+    "market_wide": false,
+    "status": "WATCHING",
+    "stats": {
+     "prior": {
+      "n": 36,
+      "avg_r": -0.061,
+      "win": 30.6,
+      "rest_avg_r": 0.003
+     },
+     "live": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     },
+     "live_rest": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     },
+     "combined": {
+      "n": 36,
+      "avg_r": -0.061,
+      "rest_avg_r": 0.003
+     },
+     "blocked_shadow": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     }
+    },
+    "times_applied": 0,
+    "note": "Learned from the 60-day replay of the agent's own rules.",
+    "activated_at": null,
+    "updated_at": null
+   },
+   {
+    "key": "tight_stop",
+    "title": "Don't use a stop tighter than 0.5%",
+    "why": "Very tight stops sit inside normal 5-minute noise and get hit before the move starts.",
+    "rule": "Skip plans whose stop is less than 0.5% below the entry.",
+    "market_wide": false,
+    "status": "WATCHING",
+    "stats": {
+     "prior": {
+      "n": 53,
+      "avg_r": -0.06,
+      "win": 35.8,
+      "rest_avg_r": 0.006
+     },
+     "live": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     },
+     "live_rest": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     },
+     "combined": {
+      "n": 40,
+      "avg_r": -0.06,
+      "rest_avg_r": 0.006
+     },
+     "blocked_shadow": {
+      "n": 0,
+      "avg_r": null,
+      "win": null,
+      "total_r": 0.0
+     }
+    },
+    "times_applied": 0,
+    "note": "Learned from the 60-day replay of the agent's own rules.",
+    "activated_at": null,
+    "updated_at": null
+   }
+  ],
+  "desk": {
+   "state": "standing_aside",
+   "reason": "Standing aside. No new long while NIFTY trades below its VWAP. NIFTY 25745 vs VWAP 25860 (-0.44%), -0.12% in 30 minutes.",
+   "market": {
+    "as_of": "14:55",
+    "price": 25745.0,
+    "vwap": 25860.0,
+    "above_vwap": false,
+    "vs_vwap_pct": -0.44,
+    "slope_30m_pct": -0.12,
+    "change_from_open_pct": -0.56,
+    "off_high_pct": -1.01,
+    "opening_range": {
+     "high": 26008.0,
+     "low": 25880.0
+    }
+   }
+  },
+  "shadow_ideas": []
  },
  "agent_alerts": {
   "enabled": true

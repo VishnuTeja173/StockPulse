@@ -25,6 +25,15 @@ def track_record(days: int = Query(90, ge=7, le=365), db: Session = Depends(get_
     return engine.track_record(db, days)
 
 
+@router.get("/lessons")
+def get_lessons(db: Session = Depends(get_db), _: models.User = Depends(get_current_user)):
+    """What the agent learned from its losing trades, and which lessons it enforces now."""
+    from app.domains.agent import lessons
+    return {"lessons": [lessons.lesson_dict(r) for r in lessons.ensure(db)],
+            "limits": {"max_losses_per_day": lessons.MAX_LOSSES_PER_DAY,
+                       "max_new_per_review": lessons.MAX_NEW_PER_REVIEW, "window_days": lessons.WINDOW_DAYS}}
+
+
 @router.get("/ideas/{idea_id}")
 def idea(idea_id: int, db: Session = Depends(get_db), _: models.User = Depends(get_current_user)):
     row = db.get(models.TradeIdea, idea_id)

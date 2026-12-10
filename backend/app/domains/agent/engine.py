@@ -22,6 +22,7 @@ from app.ai import claude_client
 from app.core.config import get_settings
 from app.core.timeutil import utcnow
 from app.domains.agent import dossier as dossier_mod
+from app.domains.agent import lessons
 from app.domains.agent.prompts import BRIEF_SYSTEM, INTRADAY_SYSTEM, BriefOut, IdeaOut, ReviewOut
 from app.domains.notifications.service import notify
 from app.domains.trading import rules, scanner
@@ -120,7 +121,7 @@ def idea_dict(idea: models.TradeIdea) -> Dict[str, Any]:
         "source": idea.source, "model": idea.model, "evidence": idea.evidence or {}, "updates": idea.updates or [],
         "last_price": idea.last_price, "triggered_at": to_iso_utc(idea.triggered_at),
         "exit_price": idea.exit_price, "exit_at": to_iso_utc(idea.exit_at), "exit_reason": idea.exit_reason,
-        "result_r": idea.result_r, "open": idea.status in OPEN_STATES, "created_at": to_iso_utc(idea.created_at),
+        "result_r": idea.result_r, "shadow": bool(idea.shadow), "open": idea.status in OPEN_STATES, "created_at": to_iso_utc(idea.created_at),
     }
 
 
@@ -189,10 +190,17 @@ def _time_machine(symbol: str, entry: float, stop: float, target: float) -> Opti
 
 # ---------------------------------------------------------------- candidates
 
-def _open_ideas(db: Session, session_date: str) -> List[models.TradeIdea]:
-    return (db.query(models.TradeIdea).filter(models.TradeIdea.session_date == session_date,
-                                              models.TradeIdea.status.in_(OPEN_STATES))
-            .order_by(models.TradeIdea.created_at).all())
+def _open_ideas(db: Session, session_date: str, include_shadow: bool = False) -> List[models.TradeIdea]:
+    q = db.query(models.TradeIdea).filter(models.TradeIdea.session_date == session_date,
+                                          models.TradeIdea.status.in_(OPEN_STATES))
+    if not include_shadow:
+        q = q.filter(models.TradeIdea.shadow.is_(False))
+    return q.order_by(models.TradeIdea.created_at).all()
+
+
+def _real_today(db: Session, session_date: str):
+    return db.query(models.TradeIdea).filter(models.TradeIdea.session_date == session_date,
+                                             models.TradeIdea.shadow.is_(False))
 
 
 def _recently_reviewed(db: Session, session_date: str, now: datetime) -> Dict[str, str]:
@@ -259,23 +267,106 @@ def _rules_ideas(candidates: List[Dict[str, Any]], dossiers: Dict[str, Dict], no
     return out
 
 
-def _review_prompt(now: datetime, regime: Dict[str, Any], open_ideas: List[models.TradeIdea],
-                   dossiers: List[Dict[str, Any]], recent: Dict[str, str]) -> str:
+def _review_prompt(now: datetime, regime: Dict[str, Any], market: Optional[Dict[str, Any]],
+                   open_ideas: List[models.TradeIdea], dossiers: List[Dict[str, Any]], recent: Dict[str, str],
+                   lesson_lines: List[str], slots: int) -> str:
     import json
     ist = calendar.as_ist(now)
     lines = [f"Time: {ist.strftime('%A %d %b %Y, %H:%M')} IST. Entries allowed until 14:45; everything is "
              f"flat by 15:15.",
              f"Market mood: {regime.get('market_regime')} (score {regime.get('regime_score')}, "
              f"live={regime.get('live')}).",
+             f"NIFTY 50 now: {json.dumps(market) if market else 'unavailable'}.",
              f"Open ideas already on the desk ({len(open_ideas)}): " +
              (", ".join(f"{i.symbol} {i.status} entry {i.entry}" for i in open_ideas) or "none") + ".",
              f"Symbols you looked at recently and their decision: {json.dumps(recent) if recent else 'none'}.",
-             f"Desk limit: at most {max(0, MAX_OPEN_IDEAS - len(open_ideas))} new TAKE ideas now.",
-             "", "Candidate dossiers (computed by the app):"]
+             f"Desk limit: at most {slots} new TAKE ideas now.",
+             "", "Lessons this desk learned from its own losing trades. ENFORCED lessons are checked by the "
+             "app: a TAKE that breaks one is not sent. Treat 'watch' lessons as strong warnings:",
+             *lesson_lines, "", "Candidate dossiers (computed by the app):"]
     for d in dossiers:
         lines.append(json.dumps(d, separators=(",", ":"), default=str))
     lines.append("\nReturn one entry in ideas for every candidate (TAKE, WATCH or PASS).")
     return "\n".join(lines)
+
+
+def screen(proposals: List[IdeaOut], dossiers: Dict[str, Dict], market: Optional[Dict[str, Any]], now: datetime,
+           statuses: Dict[str, str], slots: int, standing_aside: bool = False):
+    """Pure: validate each TAKE and check it against the active lessons.
+
+    Returns (send, shadow, rejected, decisions). `send` and `shadow` hold (raw, clean_levels, context,
+    broken_lessons). While standing aside every valid TAKE goes to `shadow`.
+    """
+    send, shadow, rejected, decisions = [], [], [], []
+    for raw in proposals:
+        if raw.symbol not in dossiers:
+            continue
+        decisions.append({"symbol": raw.symbol, "decision": raw.decision, "headline": raw.headline,
+                          "confidence": raw.confidence})
+        if raw.decision != "TAKE":
+            continue
+        try:
+            clean = validate_idea(raw, dossiers[raw.symbol], now)
+        except Rejected as exc:
+            rejected.append({"symbol": raw.symbol, "reason": str(exc)})
+            continue
+        ctx = lessons.entry_context(dossiers[raw.symbol], market, now, clean["entry"], clean["stop"])
+        broken = lessons.violations(ctx, statuses)
+        if broken or standing_aside:
+            shadow.append((raw, clean, ctx, broken))
+            if broken:
+                rejected.append({"symbol": raw.symbol, "reason": "breaks a lesson: " +
+                                 "; ".join(b["title"] for b in broken)})
+        elif len(send) < slots:
+            send.append((raw, clean, ctx, broken))
+    return send, shadow, rejected, decisions
+
+
+def _status_today(db: Session, session_date: str) -> Optional[str]:
+    last = (db.query(models.AgentRun).filter(models.AgentRun.session_date == session_date,
+                                             models.AgentRun.kind == "review")
+            .order_by(models.AgentRun.started_at.desc()).first())
+    return last.status if last else None
+
+
+def _make_idea(db: Session, run: models.AgentRun, session_date: str, raw: IdeaOut, clean: Dict[str, Any],
+               ctx: Dict[str, Any], broken: List[Dict[str, str]], d: Dict[str, Any], regime: Dict[str, Any],
+               result, shadow: bool, now: datetime) -> models.TradeIdea:
+    tm = None if shadow else _time_machine(raw.symbol, clean["entry"], clean["stop"], clean["target1"])
+    idea = models.TradeIdea(
+        run_id=run.id, session_date=session_date, symbol=raw.symbol, name=d["name"], status="WATCHING",
+        entry_type=raw.entry_type or "BREAKOUT", setup=raw.setup[:120], headline=raw.headline[:240],
+        rationale=raw.rationale, how_to_trade=raw.how_to_trade, invalidation=raw.invalidation,
+        risks=raw.risks, news_view=raw.news_view, source="claude" if result else "rules",
+        model=result.model if result else None, last_price=d["intraday"]["price"], shadow=shadow,
+        evidence={"price_at_idea": d["intraday"]["price"], "vwap": d["intraday"]["vwap"],
+                  "opening_range": d["intraday"]["opening_range_15m"], "trend_5m": d["intraday"]["trend_5m"],
+                  "trend_15m": d["intraday"]["trend_15m"], "rsi14_5m": d["intraday"]["rsi14_5m"],
+                  "daily_structure": d["daily"].get("daily_structure"),
+                  "regime": regime.get("market_regime"), "time_machine": tm,
+                  "news": [n["title"] for n in d["news"][:3]], "context": ctx,
+                  "blocked_by": [b["key"] for b in broken] or (["market_wide"] if shadow else []),
+                  "last_bar": d["intraday"].get("last_bar_iso")},
+        **clean)
+    if idea.entry_type == "NOW":
+        idea.status, idea.triggered_at = "ACTIVE", utcnow()
+    db.add(idea)
+    db.flush()
+    if shadow:
+        _log_update(idea, "Not sent (shadow): " + ("; ".join(b["title"] for b in broken) or
+                                                    "the desk was standing aside"), now)
+        for b in broken:
+            lessons.note_block(db, b["key"])
+        return idea
+    _log_update(idea, "Idea created" + (" and entered at the current price" if idea.status == "ACTIVE" else ""), now)
+    verb = {"BREAKOUT": "buy above", "PULLBACK": "buy on a dip to", "NOW": "buy now near"}[idea.entry_type]
+    tm_note = (f" Past replays: target first {tm['p_target']:.0f}% of the time." if tm and tm.get("p_target")
+               is not None else "")
+    _broadcast(db, f"Trade idea: {idea.symbol} - {verb} ₹{idea.entry:.2f}",
+               f"Stop ₹{idea.stop:.2f}, target ₹{idea.target1:.2f}"
+               f"{f' / ₹{idea.target2:.2f}' if idea.target2 else ''}, valid till {idea.valid_until}. "
+               f"Confidence {idea.confidence}%.{tm_note} {idea.headline}", symbol=idea.symbol)
+    return idea
 
 
 def review(db: Session, now: Optional[datetime] = None, force: bool = False) -> Dict[str, Any]:
@@ -283,12 +374,29 @@ def review(db: Session, now: Optional[datetime] = None, force: bool = False) -> 
     session_date = _today(now)
     if not force and not (calendar.is_market_open(now) and time(9, 30) <= now.time() <= LAST_ENTRY):
         return {"skipped": "outside the review window"}
+    previous = _status_today(db, session_date)
+    losses = _real_today(db, session_date).filter(models.TradeIdea.result_r < 0).count()
+    if losses >= lessons.MAX_LOSSES_PER_DAY:
+        if previous != "STOPPED":
+            run = _start_run(db, "review", session_date)
+            msg = (f"Stopped for the day after {losses} losing trades. A bad day stays small; "
+                   "open ideas are still tracked.")
+            _finish_run(db, run, "STOPPED", msg)
+            _broadcast(db, "Agent stopped for today", msg)
+            db.commit()
+        return {"skipped": "daily loss limit"}
     open_ideas = _open_ideas(db, session_date)
-    made_today = db.query(models.TradeIdea).filter(models.TradeIdea.session_date == session_date).count()
+    made_today = _real_today(db, session_date).count()
     if len(open_ideas) >= MAX_OPEN_IDEAS or made_today >= MAX_IDEAS_PER_DAY:
         return {"skipped": "desk is full for now"}
+    statuses = lessons.statuses(db)
+    market = lessons.market_context(now)
+    market_ctx = {"market_above_vwap": market["above_vwap"] if market else None,
+                  "market_slope_30m_pct": market["slope_30m_pct"] if market else None,
+                  "time": now.strftime("%H:%M")}
+    aside = lessons.violations(market_ctx, statuses, market_only=True)
     candidates, scan = pick_candidates(db, session_date, now)
-    if not candidates:
+    if not candidates and not aside:
         return {"skipped": "no candidates", "scanned": scan.get("symbols_with_data")}
     run = _start_run(db, "review", session_date)
     run.candidates = len(candidates)
@@ -298,75 +406,58 @@ def review(db: Session, now: Optional[datetime] = None, force: bool = False) -> 
             dossiers[row["symbol"]] = dossier_mod.build(row["symbol"], now, scan_row=row)
         except Exception as exc:  # noqa: BLE001
             log.info("dossier failed for %s: %s", row["symbol"], exc)
-    if not dossiers:
-        _finish_run(db, run, "ERROR", "No usable data for the candidates")
-        return {"error": "no data"}
     from app.market.regime import current_market_regime
     regime = current_market_regime()
-    allowed, why_not = can_call_claude(db, session_date)
-    result = None
-    if allowed:
-        try:
-            prompt = _review_prompt(now, regime, open_ideas, list(dossiers.values()),
-                                    _recently_reviewed(db, session_date, now))
-            result = claude_client.structured(INTRADAY_SYSTEM, prompt, ReviewOut, effort="high")
-            review_out: ReviewOut = result.output
-            proposals, market_read = review_out.ideas, review_out.market_read
-        except claude_client.ClaudeUnavailable as exc:
-            why_not = str(exc)
-            result = None
-    if result is None:
+    slots = min(MAX_OPEN_IDEAS - len(open_ideas), MAX_IDEAS_PER_DAY - made_today, lessons.MAX_NEW_PER_REVIEW)
+    result, why_not = None, ""
+    if aside:
+        # The market breaks an enforced lesson: no AI call, no ideas sent. The rule-based plans are
+        # still tracked as shadows so the lesson keeps being tested against what would have happened.
+        why_not = "standing aside: " + "; ".join(v["rule"] for v in aside)
         proposals = _rules_ideas(candidates, dossiers, now)
-        market_read = f"Rule-based review ({why_not})."
-    created, decisions, rejected = [], [], []
-    slots = MAX_OPEN_IDEAS - len(open_ideas)
-    for raw in proposals:
-        if raw.symbol not in dossiers:
-            continue
-        decisions.append({"symbol": raw.symbol, "decision": raw.decision, "headline": raw.headline,
-                          "confidence": raw.confidence})
-        if raw.decision != "TAKE" or len(created) >= slots:
-            continue
-        try:
-            clean = validate_idea(raw, dossiers[raw.symbol], now)
-        except Rejected as exc:
-            rejected.append({"symbol": raw.symbol, "reason": str(exc)})
-            continue
-        tm = _time_machine(raw.symbol, clean["entry"], clean["stop"], clean["target1"])
-        d = dossiers[raw.symbol]
-        idea = models.TradeIdea(
-            run_id=run.id, session_date=session_date, symbol=raw.symbol, name=d["name"], status="WATCHING",
-            entry_type=raw.entry_type or "BREAKOUT", setup=raw.setup[:120], headline=raw.headline[:240],
-            rationale=raw.rationale, how_to_trade=raw.how_to_trade, invalidation=raw.invalidation,
-            risks=raw.risks, news_view=raw.news_view, source="claude" if result else "rules",
-            model=result.model if result else None, last_price=d["intraday"]["price"],
-            evidence={"price_at_idea": d["intraday"]["price"], "vwap": d["intraday"]["vwap"],
-                      "opening_range": d["intraday"]["opening_range_15m"], "trend_5m": d["intraday"]["trend_5m"],
-                      "trend_15m": d["intraday"]["trend_15m"], "rsi14_5m": d["intraday"]["rsi14_5m"],
-                      "daily_structure": d["daily"].get("daily_structure"),
-                      "regime": regime.get("market_regime"), "time_machine": tm,
-                      "news": [n["title"] for n in d["news"][:3]],
-                      "last_bar": d["intraday"].get("last_bar_iso")},
-            **clean)
-        if idea.entry_type == "NOW":
-            idea.status, idea.triggered_at = "ACTIVE", utcnow()
-        db.add(idea)
-        db.flush()
-        _log_update(idea, "Idea created" + (" and entered at the current price" if idea.status == "ACTIVE" else ""),
-                    now)
-        created.append(idea)
-        verb = {"BREAKOUT": "buy above", "PULLBACK": "buy on a dip to", "NOW": "buy now near"}[idea.entry_type]
-        tm_note = (f" Past replays: target first {tm['p_target']:.0f}% of the time." if tm and tm.get("p_target")
-                   is not None else "")
-        _broadcast(db, f"Trade idea: {idea.symbol} - {verb} ₹{idea.entry:.2f}",
-                   f"Stop ₹{idea.stop:.2f}, target ₹{idea.target1:.2f}"
-                   f"{f' / ₹{idea.target2:.2f}' if idea.target2 else ''}, valid till {idea.valid_until}. "
-                   f"Confidence {idea.confidence}%.{tm_note} {idea.headline}", symbol=idea.symbol)
+        market_read = (f"Standing aside. {' '.join(v['rule'] for v in aside)} NIFTY {market['price']} vs VWAP "
+                       f"{market['vwap']} ({market['vs_vwap_pct']:+.2f}%), {market['slope_30m_pct']:+.2f}% in 30 "
+                       "minutes." if market else f"Standing aside. {' '.join(v['rule'] for v in aside)}")
+    else:
+        if not dossiers:
+            _finish_run(db, run, "ERROR", "No usable data for the candidates")
+            return {"error": "no data"}
+        allowed, why_not = can_call_claude(db, session_date)
+        if allowed:
+            try:
+                prompt = _review_prompt(now, regime, market, open_ideas, list(dossiers.values()),
+                                        _recently_reviewed(db, session_date, now), lessons.for_prompt(db), slots)
+                result = claude_client.structured(INTRADAY_SYSTEM, prompt, ReviewOut, effort="high")
+                review_out: ReviewOut = result.output
+                proposals, market_read = review_out.ideas, review_out.market_read
+            except claude_client.ClaudeUnavailable as exc:
+                why_not = str(exc)
+                result = None
+        if result is None:
+            proposals = _rules_ideas(candidates, dossiers, now)
+            market_read = f"Rule-based review ({why_not})."
+    send, shadow, rejected, decisions = screen(proposals, dossiers, market, now, statuses, slots,
+                                               standing_aside=bool(aside))
+    shadows_today = db.query(models.TradeIdea).filter(models.TradeIdea.session_date == session_date,
+                                                      models.TradeIdea.shadow.is_(True)).count()
+    seen = {sym for (sym,) in db.query(models.TradeIdea.symbol).filter(models.TradeIdea.session_date == session_date)}
+    shadow = [item for item in shadow if item[0].symbol not in seen]
+    created = [_make_idea(db, run, session_date, *item, dossiers[item[0].symbol], regime, result, False, now)
+               for item in send]
+    for item in shadow[:max(0, MAX_IDEAS_PER_DAY - shadows_today)]:
+        _make_idea(db, run, session_date, *item, dossiers[item[0].symbol], regime, result, True, now)
     run.ideas_created = len(created)
-    _finish_run(db, run, "OK", market_read, result,
+    status = "STAND_ASIDE" if aside else "OK"
+    if aside and previous != "STAND_ASIDE":
+        _broadcast(db, "Agent standing aside", market_read[:400])
+    elif not aside and previous == "STAND_ASIDE":
+        _broadcast(db, "Agent back to scanning", "The market conditions that kept it out have cleared.")
+    _finish_run(db, run, status, market_read, result,
                 {"decisions": decisions, "rejected": rejected, "why_rules": None if result else why_not,
-                 "candidates": [c["symbol"] for c in candidates]})
+                 "market": market, "standing_aside": [v["key"] for v in aside],
+                 "shadows": [i[0].symbol for i in shadow], "candidates": [c["symbol"] for c in candidates]})
     return {"run_id": run.id, "candidates": len(candidates), "created": [i.symbol for i in created],
+            "shadows": [i[0].symbol for i in shadow], "standing_aside": bool(aside),
             "rejected": rejected, "source": "claude" if result else "rules"}
 
 
@@ -467,7 +558,7 @@ def track_idea(idea: models.TradeIdea, bars, now: datetime) -> List[Tuple[str, s
 def track(db: Session, now: Optional[datetime] = None) -> Dict[str, Any]:
     now = calendar.as_ist(now or calendar.now_ist())
     session_date = _today(now)
-    ideas = _open_ideas(db, session_date)
+    ideas = _open_ideas(db, session_date, include_shadow=True)
     if not ideas:
         return {}
     changed = 0
@@ -482,7 +573,8 @@ def track(db: Session, now: Optional[datetime] = None) -> Dict[str, Any]:
             continue
         before = idea.status
         for title, body in track_idea(idea, bars, now):
-            _broadcast(db, title, body, symbol=idea.symbol)
+            if not idea.shadow:  # shadow ideas move silently
+                _broadcast(db, title, body, symbol=idea.symbol)
         if idea.status != before:
             changed += 1
         evidence["last_bar"] = bars.index[-1].isoformat()
@@ -551,27 +643,53 @@ def brief(db: Session, now: Optional[datetime] = None, force: bool = False) -> D
 
 
 def wrap(db: Session, now: Optional[datetime] = None) -> Dict[str, Any]:
+    """Close the day, write a post-mortem for every loss, and update the lessons from the results."""
     now = calendar.as_ist(now or calendar.now_ist())
     session_date = _today(now)
     ideas = db.query(models.TradeIdea).filter(models.TradeIdea.session_date == session_date).all()
+    if not ideas:
+        changes = lessons.refresh(db, now)
+        return {"skipped": "no ideas today", "lesson_changes": changes}
     for idea in ideas:  # anything still open after the close is resolved at its last price
         if idea.status == "WATCHING":
             idea.status = "EXPIRED"
             _log_update(idea, "Expired at the close without an entry", now)
         elif idea.status in ("ACTIVE", "TARGET1"):
             _close(idea, "CLOSED_EOD", idea.last_price or idea.entry, "Flat-by (wrap-up)", now)
-    traded = [i for i in ideas if i.result_r is not None]
-    if not ideas:
-        return {"skipped": "no ideas today"}
+    market = lessons.market_context(now)
+    for idea in ideas:
+        if idea.result_r is not None and idea.result_r < 0:
+            evidence = dict(idea.evidence or {})
+            evidence["post_mortem"] = lessons.post_mortem(idea, market)
+            idea.evidence = evidence
+    db.commit()
+    changes = lessons.refresh(db, now)
+    real = [i for i in ideas if not i.shadow]
+    shadows = [i for i in ideas if i.shadow and i.result_r is not None]
+    traded = [i for i in real if i.result_r is not None]
     run = _start_run(db, "wrap", session_date)
     total_r = round(sum(i.result_r for i in traded), 2)
     wins = sum(1 for i in traded if i.result_r > 0)
-    summary = (f"{len(ideas)} ideas, {len(traded)} triggered: {wins} winners, {len(traded) - wins} losers or flat; "
-               f"net {total_r:+.2f}R.")
-    _finish_run(db, run, "OK", summary, payload={"ideas": [idea_dict(i) for i in ideas]})
-    _broadcast(db, "Today's agent results", summary)
+    summary = (f"{len(real)} ideas sent, {len(traded)} triggered: {wins} winners, {len(traded) - wins} losers or "
+               f"flat; net {total_r:+.2f}R.")
+    if shadows:
+        avoided = round(sum(i.result_r for i in shadows), 2)
+        summary += (f" Lessons held back {len(shadows)} trade{'s' if len(shadows) != 1 else ''} that would have made "
+                    f"{avoided:+.2f}R.")
+    for change in changes:
+        summary += f" Lesson '{change['title']}' is now {change['to'].lower()}."
+    losers = [i for i in traded if i.result_r < 0]
+    if losers:
+        from collections import Counter
+        causes = Counter(r for i in losers for r in (i.evidence or {}).get("post_mortem", [])
+                         if not r.startswith("No rule"))
+        if causes:
+            reason, count = causes.most_common(1)[0]
+            summary += f" Most common cause of today's losses ({count} of {len(losers)}): {reason}"
+    _finish_run(db, run, "OK", summary, payload={"ideas": [idea_dict(i) for i in ideas], "lesson_changes": changes})
+    _broadcast(db, "Today's agent results", summary[:500])
     db.commit()
-    return {"summary": summary}
+    return {"summary": summary, "lesson_changes": changes}
 
 
 # ---------------------------------------------------------------- read models
@@ -585,8 +703,10 @@ def today(db: Session, now: Optional[datetime] = None) -> Dict[str, Any]:
         latest_date = last.session_date if last else session_date
     runs = (db.query(models.AgentRun).filter(models.AgentRun.session_date == latest_date)
             .order_by(models.AgentRun.started_at.desc()).all())
-    ideas = (db.query(models.TradeIdea).filter(models.TradeIdea.session_date == latest_date)
-             .order_by(models.TradeIdea.created_at.desc()).all())
+    all_ideas = (db.query(models.TradeIdea).filter(models.TradeIdea.session_date == latest_date)
+                 .order_by(models.TradeIdea.created_at.desc()).all())
+    ideas = [i for i in all_ideas if not i.shadow]
+    shadows = [i for i in all_ideas if i.shadow]
     brief_run = next((r for r in runs if r.kind == "brief" and r.status == "OK"), None)
     settings = get_settings()
     return {
@@ -598,13 +718,25 @@ def today(db: Session, now: Optional[datetime] = None) -> Dict[str, Any]:
             "cost_today_usd": round(sum(r.cost_usd for r in runs if r.session_date == session_date), 4)},
         "brief": run_dict(brief_run) if brief_run else None,
         "ideas": [idea_dict(i) for i in ideas],
+        "shadow_ideas": [idea_dict(i) for i in shadows],
+        "desk": _desk_state(runs, now if latest_date == session_date else None),
+        "lessons": [lessons.lesson_dict(r) for r in lessons.ensure(db)],
         "runs": [run_dict(r) for r in runs if r.kind != "brief"][:30],
     }
 
 
+def _desk_state(runs: List[models.AgentRun], now: Optional[datetime]) -> Dict[str, Any]:
+    last = next((r for r in runs if r.kind == "review"), None)
+    state = {"STAND_ASIDE": "standing_aside", "STOPPED": "stopped"}.get(last.status if last else "", "scanning")
+    return {"state": state, "reason": last.summary if last and state != "scanning" else None,
+            "market": (last.payload or {}).get("market") if last else None}
+
+
 def track_record(db: Session, days: int = 90) -> Dict[str, Any]:
     since = (calendar.now_ist() - timedelta(days=days)).date().isoformat()
-    ideas = db.query(models.TradeIdea).filter(models.TradeIdea.session_date >= since).all()
+    all_ideas = db.query(models.TradeIdea).filter(models.TradeIdea.session_date >= since).all()
+    ideas = [i for i in all_ideas if not i.shadow]
+    blocked = [i for i in all_ideas if i.shadow and i.result_r is not None]
     traded = [i for i in ideas if i.result_r is not None]
 
     def stats(rows):
@@ -632,5 +764,7 @@ def track_record(db: Session, days: int = 90) -> Dict[str, Any]:
                                                     for s in ("claude", "rules")},
             "by_confidence": buckets, "daily_r": [{"date": d, "r": v} for d, v in by_day.items()],
             "ai_cost_usd": round(sum(r.cost_usd for r in cost), 2),
+            "held_back": {**stats(blocked), "note": "Trades the lessons stopped. A negative total is money saved; "
+                          "a positive one means a lesson is costing trades and will be relaxed if it lasts."},
             "note": "Results assume the plan was followed exactly: entry at the trigger, half booked at target 1, "
                     "stop to entry after target 1, exit by 15:15. Fees and slippage are not included."}

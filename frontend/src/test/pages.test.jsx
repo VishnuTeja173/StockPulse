@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import App from "../App"
 import fx from "./fixtures.json"
@@ -85,6 +85,17 @@ describe("every page renders against real API payloads", () => {
     expect(screen.queryByText("Something went wrong")).toBeNull()
     expect(unmatched).toEqual([])
     expect(consoleErrors.filter((e) => !e.includes("act("))).toEqual([])
+  })
+})
+
+describe("agent learns from losses", () => {
+  it("shows when it stands aside and what it has learned", async () => {
+    renderAt("/trade/agent")
+    await waitFor(() => expect(screen.getByText("Standing aside: no new trades right now")).toBeTruthy(), { timeout: 4000 })
+    fireEvent.click(screen.getByText("Lessons learned"))
+    await waitFor(() => expect(screen.getByText("Don't buy while NIFTY is below its VWAP")).toBeTruthy())
+    expect(screen.getAllByText("Enforced").length).toBe(5)
+    expect(screen.getAllByText("Watching").length).toBe(2)
   })
 })
 

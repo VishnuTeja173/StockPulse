@@ -87,6 +87,10 @@ def _trend_label(close: pd.Series, fast: int, slow: int) -> str:
 
 
 def intraday_block(frame: pd.DataFrame, now: datetime) -> Dict[str, Any]:
+    # Only bars complete at `now`: no in-progress bar live, and no look-ahead in replays.
+    frame = frame[frame.index + pd.Timedelta(minutes=5) <= calendar.as_ist(now)]
+    if frame.empty:
+        raise ValueError("No completed 5-minute bars yet")
     session_date, bars, is_today = setups.completed_session_bars(frame, now, 5)
     if bars.empty:
         raise ValueError("No completed 5-minute bars yet")

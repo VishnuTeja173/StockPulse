@@ -26,6 +26,8 @@ wins change how a stock trades today. A stock moving on fresh news can run furth
 volatile; a stock falling on regulatory news is not a dip to buy. Old or generic headlines are noise; \
 say so.
 - Respect the market mood you are given. In a weak or risk-off market, demand more from a long.
+- The desk learns from its own losses. You are given its lessons with the record behind each one. ENFORCED lessons are checked by the app after you answer, and a TAKE that breaks one is not sent, so don't propose it; say in the rationale which lessons a setup passes or nearly breaks. Lessons marked "watch" have lost money too but less clearly: demand more from a setup that breaks one.
+- Read NIFTY before every stock: a long needs the index above its VWAP and not falling.
 - Avoid chasing: if price is far above VWAP (more than ~2-3x the 5m ATR) or already at a resistance, \
 prefer a PULLBACK entry or WATCH.
 

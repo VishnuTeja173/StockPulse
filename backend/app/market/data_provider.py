@@ -147,6 +147,22 @@ def intraday(symbol: str, period: str = "5d", interval: str = "5m", cache_second
     return frame
 
 
+def index_intraday(ticker: str = "^NSEI", period: str = "5d", interval: str = "5m") -> pd.DataFrame:
+    """Intraday bars for an index (Yahoo ticker such as ^NSEI), IST, regular session. Cached briefly."""
+    key = ("index_intraday", ticker, period, interval)
+    cached = quote_cache.get(key)
+    if cached is not None:
+        return cached
+    frame = yf.Ticker(ticker).history(period=period, interval=interval, auto_adjust=False, prepost=False)
+    if frame is None or frame.empty:
+        raise ValueError(f"No {interval} data available for {ticker}")
+    frame = to_ist_session(frame)
+    if frame.empty:
+        raise ValueError(f"No regular-session bars available for {ticker}")
+    quote_cache.set(key, frame)
+    return frame
+
+
 def batch_intraday(symbols: List[str], period: str = "5d", interval: str = "5m") -> Dict[str, pd.DataFrame]:
     """One batched download for many symbols; missing symbols are simply absent."""
     tickers = [f"{bare_symbol(s)}.NS" for s in symbols]

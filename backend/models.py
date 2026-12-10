@@ -258,7 +258,23 @@ class TradeIdea(Base):
     exit_at = Column(DateTime, nullable=True)
     exit_reason = Column(String, nullable=True)
     result_r = Column(Float, nullable=True)
+    # A shadow idea broke an active lesson: never sent, but tracked so the lesson keeps being tested.
+    shadow = Column(Boolean, nullable=False, default=False, server_default="0", index=True)
     created_at = Column(DateTime, nullable=False, default=utcnow, index=True)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class AgentLesson(Base):
+    """A rule the agent learned from losing trades; ACTIVE lessons block ideas that break them."""
+    __tablename__ = "agent_lessons"
+
+    id = Column(Integer, primary_key=True, index=True)
+    key = Column(String, nullable=False, unique=True)
+    status = Column(String, nullable=False, default="WATCHING")  # ACTIVE | WATCHING | RETIRED
+    stats = Column(JSON, nullable=True)
+    times_applied = Column(Integer, nullable=False, default=0)
+    note = Column(Text, nullable=True)
+    activated_at = Column(DateTime, nullable=True)
     updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
 

@@ -1,7 +1,7 @@
 import { createElement, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Bot, CandlestickChart, Clock, Newspaper, PlayCircle, ShieldAlert, Sparkles, Target } from "lucide-react"
+import { Ban, Bot, CandlestickChart, Clock, GraduationCap, Newspaper, PauseCircle, PlayCircle, SearchX, ShieldAlert, Sparkles, Target } from "lucide-react"
 import { api } from "../../lib/api"
 import { dateTime, inr, num, pct } from "../../lib/format"
 import { useAuth } from "../../lib/authContext"
@@ -64,6 +64,7 @@ function IdeaCard({ idea }) {
             <span className="font-mono text-lg font-semibold text-white">{idea.symbol}</span>
             <Badge tone={tone}>{label}</Badge>
             <Badge tone={idea.source === "claude" ? "info" : "neutral"}>{idea.source === "claude" ? "AI reviewed" : "Rule-based"}</Badge>
+            {idea.shadow && <Badge tone="warn">Held back by a lesson</Badge>}
             {idea.result_r !== null && idea.result_r !== undefined &&
               <Badge tone={idea.result_r > 0 ? "up" : idea.result_r < 0 ? "down" : "neutral"}>{idea.result_r > 0 ? "+" : ""}{num(idea.result_r)}R</Badge>}
           </div>
@@ -72,6 +73,12 @@ function IdeaCard({ idea }) {
         <Confidence value={idea.confidence} />
       </div>
       <p className="mt-3 font-medium text-white">{idea.headline}</p>
+      {idea.evidence?.post_mortem?.length > 0 && (
+        <div className="mt-3 rounded-lg border border-down/30 bg-down/5 px-3 py-2">
+          <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-down"><SearchX size={13} />What went wrong</p>
+          <ul className="list-disc space-y-0.5 pl-4 text-sm text-gray-200">{idea.evidence.post_mortem.map((r, i) => <li key={i}>{r}</li>)}</ul>
+        </div>
+      )}
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         <Level label={ENTRY[idea.entry_type] || "Entry"} value={inr(idea.entry)} sub={`valid till ${idea.valid_until}`} />
         <Level label="Stop loss" value={inr(idea.stop)} tone="down" sub={`risk ${pct(idea.risk_pct, { sign: false })}`} />
@@ -84,7 +91,7 @@ function IdeaCard({ idea }) {
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="sm" icon={CandlestickChart} onClick={() => navigate(`/trade/planner?symbol=${idea.symbol}`)}>Chart</Button>
-        {idea.open && <Button size="sm" variant="primary" loading={paper.isPending} onClick={() => paper.mutate()}>Paper trade this</Button>}
+        {idea.open && !idea.shadow && <Button size="sm" variant="primary" loading={paper.isPending} onClick={() => paper.mutate()}>Paper trade this</Button>}
         <Button size="sm" variant="ghost" onClick={() => setOpen(!open)}>{open ? "Hide analysis" : "Show analysis"}</Button>
       </div>
       {paper.isSuccess && <Notice tone="up" className="mt-3">{paper.data.message} ({paper.data.trade.quantity} shares)</Notice>}
@@ -144,7 +151,7 @@ function Activity({ runs }) {
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-mono text-xs text-muted">{dateTime(r.started_at)}</span>
             <Badge tone="neutral">{r.kind}</Badge>
-            <Badge tone={r.status === "OK" ? "up" : r.status === "ERROR" ? "down" : "neutral"}>{r.status}</Badge>
+            <Badge tone={r.status === "OK" ? "up" : ["ERROR", "STOPPED"].includes(r.status) ? "down" : r.status === "STAND_ASIDE" ? "warn" : "neutral"}>{r.status.replace("_", " ")}</Badge>
             <Badge tone={r.source === "claude" ? "info" : "neutral"}>{r.source}</Badge>
             <span className="text-muted">{r.candidates} candidates · {r.ideas_created} ideas{r.cost_usd ? ` · $${num(r.cost_usd, 3)}` : ""}</span>
           </div>
@@ -166,6 +173,74 @@ function Activity({ runs }) {
   )
 }
 
+const LESSON_TONE = { ACTIVE: ["up", "Enforced"], WATCHING: ["info", "Watching"], RETIRED: ["neutral", "Retired"] }
+
+function rLabel(v) {
+  return v === null || v === undefined ? "—" : `${v > 0 ? "+" : ""}${num(v, 2)}R`
+}
+
+function Lessons({ lessons, shadows }) {
+  return (
+    <>
+      <Notice tone="info" className="mb-4">
+        The agent learns from its own losses. Every trade stores the market and stock conditions at entry; after the close each
+        loss gets a post-mortem and every lesson is re-scored on the last 60 days of trades. A lesson is enforced while trades
+        that break it keep losing. Ideas that break an enforced lesson are not sent but are still tracked quietly, so a lesson
+        that starts blocking winners is relaxed again.
+      </Notice>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {lessons.map((l) => {
+          const [tone, label] = LESSON_TONE[l.status] || ["neutral", l.status]
+          const c = l.stats?.combined || {}
+          const held = l.stats?.blocked_shadow || {}
+          return (
+            <Card key={l.key}>
+              <div className="flex flex-wrap items-center gap-2">
+                <GraduationCap size={16} className="text-accent" />
+                <span className="font-medium text-white">{l.title}</span>
+                <Badge tone={tone}>{label}</Badge>
+                {l.market_wide && <Badge tone="neutral">whole desk</Badge>}
+              </div>
+              <p className="mt-2 text-sm text-gray-200">{l.why}</p>
+              <p className="mt-1 text-sm text-muted">Rule: {l.rule}</p>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                <Level label="Trades breaking it" value={c.n ?? "—"} sub="incl. 60-day replay" />
+                <Level label="Their average" value={rLabel(c.avg_r)} tone={c.avg_r < 0 ? "down" : "up"} sub={`vs ${rLabel(c.rest_avg_r)} otherwise`} />
+                <Level label="Held back" value={l.times_applied} sub={held.n ? `would have made ${rLabel(held.total_r)}` : "ideas stopped"} />
+              </div>
+              {l.note && <p className="mt-2 text-xs text-muted">{l.note}</p>}
+            </Card>
+          )
+        })}
+      </div>
+      {shadows.length > 0 && (
+        <Card padded={false} className="mt-4 p-2">
+          <p className="px-3 py-2 text-sm text-muted">Ideas held back today, and what they would have done</p>
+          <Table dense rowKey={(r) => r.id} rows={shadows} columns={[
+            { key: "symbol", label: "Stock", render: (r) => <span className="font-mono text-white">{r.symbol}</span> },
+            { key: "entry", label: "Entry", align: "right", render: (r) => inr(r.entry) },
+            { key: "status", label: "Outcome", render: (r) => (STATUS[r.status] || [null, r.status])[1] },
+            { key: "result_r", label: "Would have made", align: "right", render: (r) => rLabel(r.result_r) },
+            { key: "why", label: "Held back because", render: (r) => (r.updates?.[0]?.text || "").replace("Not sent (shadow): ", "") }]} />
+        </Card>
+      )}
+    </>
+  )
+}
+
+function DeskBanner({ desk }) {
+  if (!desk || desk.state === "scanning") return null
+  const m = desk.market
+  return (
+    <Notice tone="warn" className="mb-6">
+      <p className="flex items-center gap-2 font-medium">{desk.state === "stopped" ? <Ban size={15} /> : <PauseCircle size={15} />}
+        {desk.state === "stopped" ? "Stopped for today" : "Standing aside: no new trades right now"}</p>
+      <p className="mt-1">{desk.reason}</p>
+      {m && <p className="mt-1 font-mono text-xs">NIFTY {num(m.price, 0)} · VWAP {num(m.vwap, 0)} ({pct(m.vs_vwap_pct)}) · last 30 min {pct(m.slope_30m_pct)} · as of {m.as_of}</p>}
+    </Notice>
+  )
+}
+
 function TrackRecord() {
   const q = useQuery({ queryKey: ["agent", "track-record"], queryFn: () => api.get("/api/agent/track-record", { days: 90 }) })
   if (q.isLoading) return <LoadingBlock rows={3} />
@@ -181,6 +256,11 @@ function TrackRecord() {
         <Stat label="Average result" value={o.trades ? `${num(o.avg_r)}R` : "—"} tone={o.avg_r > 0 ? "up" : o.avg_r < 0 ? "down" : undefined} />
         <Stat label="AI cost" value={`$${num(d.ai_cost_usd)}`} />
       </div>
+      {d.held_back?.trades > 0 && (
+        <Notice tone={d.held_back.total_r < 0 ? "up" : "warn"} className="mb-4">
+          Lessons held back {d.held_back.trades} trades that would have made {rLabel(d.held_back.total_r)} ({num(d.held_back.win_rate, 1)}% winners). {d.held_back.note}
+        </Notice>
+      )}
       <Card padded={false} className="mb-4 p-2">
         <p className="px-3 py-2 text-sm text-muted">Does the stated confidence mean anything? Each row should win more often than the one above it.</p>
         <Table dense rowKey={(r) => r.confidence} rows={d.by_confidence}
@@ -230,10 +310,13 @@ export default function Agent() {
           </div>
           {run.isError && <Notice tone="down" className="mb-4">{run.error.message}</Notice>}
           <Notice tone="warn" className="mb-6">Decision support for paper trading, not investment advice. Every idea has a stop: if you trade it for real, place the stop with your broker and size the position so a stop-out is a loss you accept.</Notice>
+          <DeskBanner desk={d.desk} />
           <Brief run={d.brief} />
           <Tabs className="mb-4" value={tab} onChange={setTab} tabs={[
             { value: "live", label: "Live ideas", count: live.length }, { value: "closed", label: "Closed today", count: closed.length },
-            { value: "activity", label: "Agent activity", count: d.runs.length }, { value: "record", label: "Track record" }]} />
+            { value: "activity", label: "Agent activity", count: d.runs.length },
+            { value: "lessons", label: "Lessons learned", count: (d.lessons || []).filter((l) => l.status === "ACTIVE").length },
+            { value: "record", label: "Track record" }]} />
           {tab === "live" && (live.length ? <div className="space-y-4">{live.map((i) => <IdeaCard key={i.id} idea={i} />)}</div>
             : <EmptyState icon={Bot} title="No live ideas right now" body={d.market?.state === "OPEN"
               ? "The agent only posts a trade when the chart, volume and news line up. Most of the time the right answer is to wait."
@@ -241,6 +324,7 @@ export default function Agent() {
           {tab === "closed" && (closed.length ? <div className="space-y-4">{closed.map((i) => <IdeaCard key={i.id} idea={i} />)}</div>
             : <EmptyState title="Nothing closed yet" />)}
           {tab === "activity" && <Activity runs={d.runs} />}
+          {tab === "lessons" && <Lessons lessons={d.lessons || []} shadows={d.shadow_ideas || []} />}
           {tab === "record" && <TrackRecord />}
         </>
       )}

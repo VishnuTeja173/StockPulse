@@ -182,6 +182,18 @@ The banner at the top of each Trade page tells you whether the entry window is o
 
 Use the **Notify me** switch to turn the agent's notifications on or off.
 
+#### How the agent learns from its losses
+
+The agent keeps a list of **lessons** (open the **Lessons learned** tab). Each lesson is a condition that has lost money in the past, such as *"NIFTY is below its VWAP"*, with the record behind it: how trades that broke it did, compared with trades that didn't.
+- **Enforced** lessons are checked on every idea. An idea that breaks one is **not sent to you**.
+- When a lesson applies to the whole desk (the market is weak, or it is after 13:00), the agent **stands aside**. It makes no AI calls, sends one notification, and the page shows a yellow *Standing aside* banner with the NIFTY numbers. It tells you again when conditions clear.
+- After **3 losing trades in a day** it stops sending new ideas for that day, so a bad day stays small.
+- It sends **at most 2 new ideas per review**.
+- **After the close**, every losing trade gets a **What went wrong** note: which lesson it broke, whether the breakout failed straight away, and whether the market turned against it. Every lesson is then re-scored on the last 60 days of trades.
+- Ideas held back by a lesson are still **tracked quietly**, as if you had taken them. The **Track record** tab shows what they would have made. If held-back trades start winning, the lesson is **retired**. If a *watching* lesson keeps losing, it becomes **enforced**.
+
+The starting lessons came from replaying the agent on 60 days of real 5-minute data (Sep–Dec 2026). Before the lessons it won 39.8% of 452 trades at about 0R each. With them it won 50% of 260 trades at +0.17R each, and its worst day fell from −8R to −4.6R. On 10 Dec 2026, when all 8 of its ideas lost, it would have stood aside all day.
+
 > Every price the agent gives is checked against the computed chart data before you see it, and every idea has a stop. It is decision support for paper trading, not advice: if you trade an idea for real, place the stop with your broker.
 
 ### Scanner: find today's candidates
