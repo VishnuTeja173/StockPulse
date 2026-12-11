@@ -251,6 +251,8 @@ def _fill(db: Session, order: models.PracticeOrder, price: float, now: datetime)
                                                              models.PracticeOrder.id != order.id,
                                                              models.PracticeOrder.status == "OPEN"):
             sibling.status, sibling.reason = "CANCELLED", "The other exit order filled"
+    if order.side == "SELL" and order.source == "bracket" and order.order_type == "LIMIT" and order.parent_id:
+        _stop_to_entry(db, order, now)
     if order.side == "BUY" and (order.stop_loss or order.target):
         group = uuid.uuid4().hex[:12]
         user = db.get(models.User, order.user_id)
@@ -274,6 +276,27 @@ def _fill(db: Session, order: models.PracticeOrder, price: float, now: datetime)
     notify(db, order.user_id, f"Practice: {verb} {order.quantity} {order.symbol} at ₹{price:,.2f}",
            f"{order.product.title()} {order.order_type.lower()} order filled. Charges ₹{cost['total']:.2f}.{pnl}",
            kind="practice", symbol=order.symbol, link="/practice", push=False)
+
+
+def _stop_to_entry(db: Session, target_leg: models.PracticeOrder, now: datetime) -> None:
+    """Target 1 of an agent idea filled: move the stop on the idea's other half up to its entry price."""
+    parent = db.get(models.PracticeOrder, target_leg.parent_id)
+    if parent is None or parent.idea_id is None:
+        return
+    siblings = db.query(models.PracticeOrder).filter(models.PracticeOrder.user_id == parent.user_id,
+                                                     models.PracticeOrder.idea_id == parent.idea_id,
+                                                     models.PracticeOrder.side == "BUY",
+                                                     models.PracticeOrder.id != parent.id).all()
+    for buy in siblings:
+        if not buy.fill_price:
+            continue
+        for leg in db.query(models.PracticeOrder).filter(models.PracticeOrder.parent_id == buy.id,
+                                                         models.PracticeOrder.order_type == "SL",
+                                                         models.PracticeOrder.status == "OPEN"):
+            if leg.trigger_price < buy.fill_price:
+                leg.trigger_price, leg.reason = buy.fill_price, "Stop moved to entry after target 1"
+                # matched from now on: earlier bars below the entry must not trigger the moved stop
+                leg.created_at = calendar.as_ist(now).astimezone(timezone.utc).replace(tzinfo=None)
 
 
 def _utc_to_ist(naive_utc: datetime) -> datetime:
@@ -509,11 +532,14 @@ def orders(db: Session, user: models.User, status: Optional[str] = None, limit: 
 IDEA_MAX_POSITION_PCT = 25.0  # one idea may use at most a quarter of the account, so several can run at once
 
 
-def order_from_idea(db: Session, user: models.User, idea: models.TradeIdea, risk_pct: float = 1.0) -> models.PracticeOrder:
-    """Place an agent idea as a bracket order, sized so a stop-out loses about `risk_pct`% of the account.
+def order_from_idea(db: Session, user: models.User, idea: models.TradeIdea,
+                    risk_pct: float = 1.0) -> List[models.PracticeOrder]:
+    """Place an agent idea the way the agent trades it, sized so a stop-out loses about `risk_pct`% of the account.
 
-    Without the position cap a tight stop sizes the first idea at nearly the whole account (11 Dec 2026: MAXHEALTH
-    took 89 shares, ₹97k) and every later idea that day gets one or two shares or none at all."""
+    Half the shares exit at target 1 and the rest at target 2; when target 1 fills, the stop on the rest moves
+    up to the entry price (see `_fill`). Without the position cap a tight stop sizes the first idea at nearly the
+    whole account (11 Dec 2026: MAXHEALTH took 89 shares, ₹97k) and every later idea that day gets one or two
+    shares or none at all."""
     if idea.shadow or idea.status not in ("WATCHING", "ACTIVE"):
         raise AppError("This idea is no longer open", 409, "idea_closed")
     s = summary(db, user, with_prices=False)
@@ -528,7 +554,9 @@ def order_from_idea(db: Session, user: models.User, idea: models.TradeIdea, risk
     kind = {"NOW": "MARKET", "PULLBACK": "LIMIT", "BREAKOUT": "SL"}.get(idea.entry_type, "MARKET")
     if kind == "SL" and ltp(idea.symbol) >= idea.entry:  # already above the breakout level: buy now
         kind = "MARKET"
-    return place_order(db, user, symbol=idea.symbol, side="BUY", product="INTRADAY", order_type=kind, quantity=qty,
-                       price=idea.entry if kind == "LIMIT" else None,
-                       trigger_price=idea.entry if kind == "SL" else None,
-                       stop_loss=idea.stop, target=idea.target1, source="agent", idea_id=idea.id)
+    split = [(qty // 2, idea.target1), (qty - qty // 2, idea.target2)]         if idea.target2 and idea.target2 > idea.target1 and qty >= 2 else [(qty, idea.target1)]
+    return [place_order(db, user, symbol=idea.symbol, side="BUY", product="INTRADAY", order_type=kind, quantity=q,
+                        price=idea.entry if kind == "LIMIT" else None,
+                        trigger_price=idea.entry if kind == "SL" else None,
+                        stop_loss=idea.stop, target=target, source="agent", idea_id=idea.id)
+            for q, target in split]

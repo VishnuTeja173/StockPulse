@@ -97,5 +97,6 @@ async def from_idea(idea_id: int, db: Session = Depends(get_db), user: models.Us
     idea = db.get(models.TradeIdea, idea_id)
     if idea is None:
         raise AppError("Idea not found", 404, "not_found")
-    order = await run_sync(service.order_from_idea, db, user, idea)
-    return {"order": service.order_dict(order), "account": await run_sync(service.summary, db, user)}
+    orders = await run_sync(service.order_from_idea, db, user, idea)
+    return {"order": service.order_dict(orders[0]), "orders": [service.order_dict(o) for o in orders],
+            "account": await run_sync(service.summary, db, user)}

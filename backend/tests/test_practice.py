@@ -176,16 +176,38 @@ def test_agent_idea_becomes_a_sized_bracket_order(db, monkeypatch):
                             entry=400.0, stop=380.0, target1=420.0, valid_until="11:30", confidence=60)
     db.add(idea)
     db.commit()
-    order = service.order_from_idea(db, user, idea)
+    [order] = service.order_from_idea(db, user, idea)  # no target 2: one order
     assert order.quantity == 50  # a stop-out loses 1% of ₹1,00,000: ₹1,000 / ₹20 per share
     assert order.status == "FILLED" and order.stop_loss == 380.0 and order.target == 420.0
     idea.stop = 399.0  # a ₹1 stop would size 1,000 shares: capped at a quarter of the account instead
     second = _user(db)
-    assert service.order_from_idea(db, second, idea).quantity == 62
-    assert service.order_from_idea(db, second, idea).quantity == 62  # so a second idea still gets a full position
-    for _ in range(2):
-        service.order_from_idea(db, second, idea)
-    assert service.order_from_idea(db, second, idea).quantity < 62  # the fifth is limited by the cash left
+
+    def qty():
+        return sum(o.quantity for o in service.order_from_idea(db, second, idea))
+    assert qty() == 62
+    assert qty() == 62  # so a second idea still gets a full position
+    qty(), qty()
+    assert qty() < 62  # the fifth is limited by the cash left
+
+
+def test_agent_idea_books_half_at_target_1_and_moves_the_stop_to_entry(db, monkeypatch):
+    monkeypatch.setattr(service.calendar, "now_ist", lambda: OPEN)
+    user = _user(db)
+    idea = models.TradeIdea(session_date="2026-11-03", symbol="EXIDEIND", status="ACTIVE", entry_type="NOW",
+                            entry=400.0, stop=380.0, target1=420.0, target2=450.0, valid_until="11:30", confidence=60)
+    db.add(idea)
+    db.commit()
+    first, rest = service.order_from_idea(db, user, idea)
+    assert (first.quantity, first.target, rest.quantity, rest.target) == (25, 420.0, 25, 450.0)
+    monkeypatch.setattr(service, "_bars_since", lambda *a: _bars([(401, 421, 401, 420)]))
+    service.match(db, now=datetime(2026, 11, 3, 10, 45, tzinfo=IST))
+    rest_stop = db.query(models.PracticeOrder).filter_by(parent_id=rest.id, order_type="SL").one()
+    assert rest_stop.status == "OPEN" and rest_stop.trigger_price == 400.0  # moved up from 380
+    monkeypatch.setattr(service, "_bars_since", lambda *a: _bars([(419, 419, 395, 396)]))
+    service.match(db, now=datetime(2026, 11, 3, 11, 0, tzinfo=IST))
+    assert rest_stop.status == "FILLED" and rest_stop.fill_price == 400.0
+    s = service.summary(db, user)
+    assert s["realized_pnl"] == 500.0 and s["positions"][0]["quantity"] == 0  # +₹20 x 25 on half, ₹0 on the rest
 
 
 def test_register_creates_the_practice_account_and_api_trades(monkeypatch):
