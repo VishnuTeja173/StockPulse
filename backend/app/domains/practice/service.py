@@ -506,15 +506,23 @@ def orders(db: Session, user: models.User, status: Optional[str] = None, limit: 
     return [order_dict(o) for o in q.order_by(models.PracticeOrder.created_at.desc()).limit(limit)]
 
 
+IDEA_MAX_POSITION_PCT = 25.0  # one idea may use at most a quarter of the account, so several can run at once
+
+
 def order_from_idea(db: Session, user: models.User, idea: models.TradeIdea, risk_pct: float = 1.0) -> models.PracticeOrder:
-    """Place an agent idea as a bracket order, sized so a stop-out loses about `risk_pct`% of the account."""
+    """Place an agent idea as a bracket order, sized so a stop-out loses about `risk_pct`% of the account.
+
+    Without the position cap a tight stop sizes the first idea at nearly the whole account (11 Dec 2026: MAXHEALTH
+    took 89 shares, ₹97k) and every later idea that day gets one or two shares or none at all."""
     if idea.shadow or idea.status not in ("WATCHING", "ACTIVE"):
         raise AppError("This idea is no longer open", 409, "idea_closed")
     s = summary(db, user, with_prices=False)
     risk = idea.entry - idea.stop
     if risk <= 0:
         raise AppError("The idea has no valid stop", 422, "invalid_idea")
-    qty = int(min(s["equity"] * risk_pct / 100 / risk, s["available_cash"] * 0.98 / idea.entry))
+    qty = int(min(s["equity"] * risk_pct / 100 / risk,
+                  s["equity"] * IDEA_MAX_POSITION_PCT / 100 / idea.entry,
+                  s["available_cash"] * 0.98 / idea.entry))
     if qty < 1:
         raise AppError("Not enough cash for even one share of this idea", 422, "insufficient_funds")
     kind = {"NOW": "MARKET", "PULLBACK": "LIMIT", "BREAKOUT": "SL"}.get(idea.entry_type, "MARKET")

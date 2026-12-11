@@ -185,7 +185,7 @@ The top of the page shows:
 
 The tabs show **positions** (with an **Exit** button), **open orders** (cancel any of them), **all orders**, and **P&L history**: a daily account-value chart and booked profit by day. **Start over** resets the account to ₹1,00,000.
 
-On the **AI Agent** page, **Practice trade this** buys an idea in your practice account as an intraday order with its stop-loss and target attached. It is sized so that a stop-out costs about 1% of your account.
+On the **AI Agent** page, **Practice trade this** buys an idea in your practice account as an intraday order with its stop-loss and target attached. It is sized so that a stop-out costs about 1% of your account, and no single idea uses more than a quarter of the account, so you can follow several ideas on the same day.
 
 Prices come from Yahoo Finance and can be a few minutes late. Leverage, partial fills and T+1 settlement are not simulated.
 
@@ -203,7 +203,7 @@ Prices come from Yahoo Finance and can be a few minutes late. Leverage, partial 
   - **Past replays:** how often the same plan reached its target first in the Time Machine;
   - **Show analysis:** why, how to trade it step by step, what would cancel it, the risks, and what the news means.
 - **Tracking:** every 2 minutes the agent checks each idea and notifies you when the entry triggers, target 1 is hit (book half, move the stop to your entry), target 2 or the stop is hit, the idea expires, or 15:15 arrives.
-- **Practice trade this** places the idea in your practice account as a bracket order (stop-loss and target attached), sized so a stop-out costs about 1% of the account.
+- **Practice trade this** places the idea in your practice account as a bracket order (stop-loss and target attached), sized so a stop-out costs about 1% of the account (at most a quarter of the account per idea).
 - **Agent activity** shows every review: which stocks it looked at, what it decided and why, and any idea it rejected because a level did not check out.
 - **Track record** shows the agent's real results over the last 90 days, including whether higher confidence actually wins more often.
 

@@ -173,14 +173,19 @@ def test_agent_idea_becomes_a_sized_bracket_order(db, monkeypatch):
     monkeypatch.setattr(service.calendar, "now_ist", lambda: OPEN)
     user = _user(db)
     idea = models.TradeIdea(session_date="2026-11-03", symbol="EXIDEIND", status="ACTIVE", entry_type="NOW",
-                            entry=400.0, stop=390.0, target1=420.0, valid_until="11:30", confidence=60)
+                            entry=400.0, stop=380.0, target1=420.0, valid_until="11:30", confidence=60)
     db.add(idea)
     db.commit()
     order = service.order_from_idea(db, user, idea)
-    assert order.quantity == 100  # a stop-out loses 1% of ₹1,00,000: ₹1,000 / ₹10 per share
-    assert order.status == "FILLED" and order.stop_loss == 390.0 and order.target == 420.0
-    idea.stop = 399.0  # a ₹1 stop would size 1,000 shares: capped by the cash available instead
-    assert service.order_from_idea(db, _user(db), idea).quantity == 245
+    assert order.quantity == 50  # a stop-out loses 1% of ₹1,00,000: ₹1,000 / ₹20 per share
+    assert order.status == "FILLED" and order.stop_loss == 380.0 and order.target == 420.0
+    idea.stop = 399.0  # a ₹1 stop would size 1,000 shares: capped at a quarter of the account instead
+    second = _user(db)
+    assert service.order_from_idea(db, second, idea).quantity == 62
+    assert service.order_from_idea(db, second, idea).quantity == 62  # so a second idea still gets a full position
+    for _ in range(2):
+        service.order_from_idea(db, second, idea)
+    assert service.order_from_idea(db, second, idea).quantity < 62  # the fifth is limited by the cash left
 
 
 def test_register_creates_the_practice_account_and_api_trades(monkeypatch):
